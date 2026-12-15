@@ -17,6 +17,8 @@ jobs:
         with:
           node-version: '22'
       - run: node malta-highway/tests/core.test.mjs
+      - run: node malta-highway/tests/gameplay.test.mjs
+      - run: node malta-highway/tests/map-gameplay.test.mjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15

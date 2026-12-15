@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const source=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const range=(a,b)=>{const i=source.indexOf(a),j=source.indexOf(b,i+1);assert(i>=0&&j>i,`Missing ${a}`);return source.slice(i,j)};
 const module=source.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
-new Function(module.replace(/^(\s*)import .*?;\s*/,'$1'));
+new Function(module.replace(/^\s*import .*?;\s*/gm,''));
 assert.equal((source.match(/requestAnimationFrame\(frame\)/g)||[]).length,2,'one startup and one recurring scheduler');
 assert(!source.includes('function geoFrame('),'no separate rendering loop');
 const {rectContact,hitsGeoBlock}=new Function(range('function hitsGeoBlock(','function geoFootFree(')+range('function rectContact(','function geoVehicleFree(')+'return {rectContact,hitsGeoBlock}')();

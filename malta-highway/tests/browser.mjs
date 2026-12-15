@@ -16,7 +16,7 @@ try{
  await checkErrors();
  if(baseline){console.log('Baseline geographic boot passed; gameplay/performance comparison requires manual baseline run.');process.exitCode=0}
  else{
-  await waitWorld('geo');let q=await state();assert(q.land&&q.road,'initial valid road spawn');assert(q.traffic<=18,'bounded traffic');
+  await waitWorld('geo');let q=await state();assert(q.land&&q.road,'initial valid road spawn');assert(q.geoPOIs.some(p=>p.type==='pickup')&&q.geoPOIs.some(p=>p.type==='client'),'mission POIs');assert(q.geoPOIs.some(p=>p.type==='fuel')&&q.geoPOIs.some(p=>p.type==='garage')&&q.geoPOIs.some(p=>p.type==='cafe'),'service POIs');await page.waitForFunction(()=>window.__maltaQA().routeDistance!==null);await page.locator('button[data-app="jobs"]').click();await page.getByRole('button',{name:'Island Fuel Stop',exact:true}).click();await page.waitForFunction(()=>window.__maltaQA().routeDistance!==null);await page.locator('button[data-app="jobs"]').click();await page.getByRole('button',{name:'Delivery GPS',exact:true}).click();await blur();q=await state();assert(q.traffic<=18,'bounded traffic');
   const initial=q.frames;await page.waitForFunction(n=>window.__maltaQA().frames>n+3,initial);
   for(let i=0;i<20;i++){await page.keyboard.press('r');q=await state();assert(q.road&&q.land&&!q.onFoot&&q.replay==='none','reset '+i);assert.equal(q.speed,0);assert(q.traffic<=18)}
   await page.locator('#resetCar').click();await blur();assert((await state()).road);
@@ -31,7 +31,7 @@ try{
   await page.keyboard.press('r');assert((await state()).road);
   await page.keyboard.press('c');await page.keyboard.press('c');await page.setViewportSize({width:900,height:650});await page.setViewportSize({width:1280,height:800});
   for(let i=0;i<2;i++){await page.locator('button[data-app="world"]').click();await page.locator('#osmExit').click();await waitWorld('legacy');await blur();await page.keyboard.press('r');assert(!(await state()).onFoot);await page.keyboard.press('f');await page.waitForFunction(()=>window.__maltaQA().onFoot);await page.keyboard.press('r');await page.locator('button[data-app="world"]').click();await page.locator('#osmAuto').click();await waitWorld('geo');await blur();assert((await state()).road)}
-  const saved=await state();await page.reload({waitUntil:'domcontentloaded'});await waitWorld('geo');q=await state();assert.equal(q.cash,saved.cash);assert.equal(q.delivery,saved.delivery);assert.equal(q.xp,saved.xp);
+  const saved=await state();await page.reload({waitUntil:'domcontentloaded'});await waitWorld('geo');q=await state();assert.equal(q.cash,saved.cash);assert.equal(q.delivery,saved.delivery);assert.equal(q.xp,saved.xp);assert.deepEqual(q.geoMission,saved.geoMission,'geographic mission persists');
   const memoryStart={geometries:q.geometries,textures:q.textures};const collected=[];const until=Date.now()+duration*1000;
   while(Date.now()<until){await page.keyboard.press('r');await page.keyboard.down('w');await page.waitForTimeout(1600);await page.keyboard.up('w');await page.waitForTimeout(400);collected.push(...(await state()).frameTimes.slice(-30))}
   q=await state();const sorted=collected.filter(x=>x>0).sort((a,b)=>a-b),percentile=p=>sorted[Math.min(sorted.length-1,Math.floor(sorted.length*p))];

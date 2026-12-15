@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {validateRegistry,pickRole,createQueue,frameSummary} from '../asset-catalogue.mjs';
+import {readFileSync} from 'node:fs';
+const doc=JSON.parse(readFileSync(new URL('../assets/config/assets.json',import.meta.url),'utf8'));
+const valid=validateRegistry(doc);assert.equal(valid.entries.size,316);assert.equal(valid.errors.length,0);
+for(const a of valid.entries.values())assert.equal(readFileSync(new URL('../assets/'+a.path,import.meta.url)).length,a.bytes);
+const bad=validateRegistry({assets:[doc.assets[0],doc.assets[0],{id:'bad',category:'vehicles',path:'../bad.glb',bytes:22}]});assert.equal(bad.errors.length,2);
+assert.equal(pickRole('hatch',0,valid.entries),'toyota_aygo_2015');assert.equal(pickRole('hatch',-1,valid.entries),pickRole('hatch',9,valid.entries));
+const order=[],releases=new Map();const queue=createQueue(id=>new Promise(resolve=>{order.push(id);releases.set(id,resolve)}),2);
+const a=queue.request('a'),b=queue.request('b'),c=queue.request('c',10),d=queue.request('d',1);
+assert.equal(c,queue.request('c',5));await Promise.resolve();assert.deepEqual(order,['a','b']);
+releases.get('a')('a');await a;await new Promise(r=>setTimeout(r,0));assert.deepEqual(order,['a','b','d']);
+releases.get('b')('b');await b;await new Promise(r=>setTimeout(r,0));assert.deepEqual(order,['a','b','d','c']);
+releases.get('c')('c');releases.get('d')('d');await Promise.all([c,d]);await new Promise(r=>setTimeout(r,0));assert.equal(queue.stats().peak,2);assert.equal(queue.stats().active,0);
+assert.deepEqual(frameSummary([10,20,30,40]),{samples:4,medianFPS:50,p50:20,p95:40,p99:40,meanFPS:40});
+console.log('PASS: 316 asset records, deterministic roles, queue priority/dedup/bound, frame summary');

@@ -1,4 +1,4 @@
-import {createRouter,normalizeCareer,advanceCareer,debit,fuelPurchase,instruments,stableLocality} from '../gameplay.mjs';
+import {createRouter,normalizeCareer,migrateCareer,collectCareerItem,advanceCareer,debit,fuelPurchase,instruments,stableLocality} from '../gameplay.mjs';
 import {styleFor,worldAssets} from '../world-assets.mjs';
 const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
 const segment=(id,ax,az,bx,bz,tags={})=>({id,ax,az,bx,bz,len:Math.hypot(bx-ax,bz-az),tags});
@@ -27,3 +27,5 @@ const dash=instruments(20,.6,32.5,20,1,3);assert(dash.kmh===72&&dash.fuel===50&&
 let locality=stableLocality({},'A',.5);locality=stableLocality(locality,'B',1);assert(locality.current==='A','debounce boundary');locality=stableLocality(locality,'A',.5);assert(!locality.changed,'no flicker');locality=stableLocality(stableLocality(locality,'B',1),'B',1);assert(locality.current==='B'&&locality.changed,'confirmed locality');
 assert(styleFor('Il-Belt Valletta',0)===worldAssets.styles.historic,'historic style');assert(styleFor('Unknown',1000)===worldAssets.styles.rural,'rural fallback');assert(styleFor('Unknown',0)===worldAssets.styles.urban,'default fallback');
 console.log('PASS: routing, one-way detour, grade separation, rerouting, unreachable, cancellation, duplicate completion, reload, second delivery, economy bounds, dashboard, locality, asset fallback');
+
+const old=migrateCareer(null,{number:5,completed:4,pickup:'pickup-0',drop:'client-7',stage:'pickup',items:['Paint']});assert(old.serial===5&&old.completed===4&&old.mission.drop==='3:client'&&old.mission.items[0]==='Paint','migration of previous main mission');const collected=collectCareerItem(old,5,'Cement',['Paint','Cement']);assert(collected.mission.items.length===2&&!collectCareerItem(collected,5,'Cement',['Paint','Cement']),'guard duplicate item');assert(migrateCareer(null,{number:3,stage:'delivery',pickup:'pickup-0',drop:'client-6'}).mission.phase==='delivery','loaded cargo migration');console.log('PASS: migration and partial cargo');

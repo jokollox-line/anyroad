@@ -20,7 +20,7 @@ export function renderPlannedChunk(T,g,plan,cx,cz,{assetLibrary,box,ball,styleFo
  else{x.fillStyle='#276a88';x.fillRect(4,4,248,120);x.strokeStyle='#f0eee3';x.lineWidth=3;x.strokeRect(7,7,242,114);x.fillStyle='white';const words=r.caption.split(' · ');x.font='bold 19px sans-serif';x.fillText(words[0].slice(0,26),128,words.length>1?46:64,228);if(words[1]){x.font='15px sans-serif';x.fillText(words[1].slice(0,25),128,80,228)}}
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const panel=new T.Mesh(new T.PlaneGeometry(1.45,.725),new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide,depthWrite:false}));panel.position.set(0,2.04,.055);panel.userData.ownedSignTexture=tex;o.add(panel)
  }
- for(const r of plan.byChunk.get(key)||[]){if(r.kind==='building')building(r);else if(r.kind==='field')field(r);else if(r.kind==='sign')sign(r)}
+ for(const r of plan.byChunk.get(key)||[]){if(r.kind==='building')building(r);else if(r.kind==='field')field(r);else if(r.kind==='sign')sign(r);else if(r.kind==='lamp'){const o=groupAt(r),lamp=assetLibrary.staticModel('streetlight_01',.5,4.7,.5);blockers.push({x:r.x,z:r.z,r:.12});if(lamp)o.add(lamp);else{box(o,0,2.35,0,.12,4.7,.12,0x535b5d);box(o,0,4.65,0,.54,.15,.28,0xe6dfc7)}}}
  const ribbons=plan.ribbonsFor(cx,cz);g.userData.walks=ribbons.length;
  for(const r of ribbons){const slab=box(g,r.x,.105,r.z,r.hx*2,.21,r.hz*2,0xc3b9a6);slab.rotation.y=r.heading;const k=r.kerb,kerb=box(g,k.x,.13,k.z,k.hx*2,.26,k.hz*2,0xe1d7bf);kerb.rotation.y=k.heading}
  // Merge adjacent valid intervals before assigning pedestrians, preserving continuous walking.

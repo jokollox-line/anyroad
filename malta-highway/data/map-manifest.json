@@ -1,0 +1,14 @@
+{
+  "source": "User supplied Malta OSM export, 2026-12-14",
+  "roadWays": 5357,
+  "parts": [
+    "malta-map-0.txt",
+    "malta-map-1.txt",
+    "malta-map-2.txt",
+    "malta-map-3.txt",
+    "malta-map-4.txt",
+    "malta-map-5.txt",
+    "malta-map-6.txt"
+  ],
+  "license": "ODbL-1.0"
+}

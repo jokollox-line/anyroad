@@ -19,6 +19,7 @@ jobs:
           node-version: '22'
       - run: |
           node malta-highway/tests/core.test.mjs
+          node malta-highway/tests/visual-immersion.test.mjs
           node malta-highway/tools/performance-driving.test.mjs
           node malta-highway/tools/gameplay.test.mjs
           node malta-highway/tools/radio.test.mjs

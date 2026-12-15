@@ -47,14 +47,14 @@ def check_update():
         raise RuntimeError("Switch to main yourself before updating. Your current branch was not changed.")
     if git("status", "--porcelain", "--untracked-files=normal"):
         raise RuntimeError("Local changes or untracked files found. Commit or move them yourself before updating.")
-    git("fetch", "--no-tags", "origin", "main")
+    git("fetch", "--no-tags", "origin", "refs/heads/main:refs/remotes/origin/main")
     local, remote = git("rev-parse", "HEAD"), git("rev-parse", "origin/main")
     if local == remote:
         return local
     base = git("merge-base", "HEAD", "origin/main")
     if base != local:
         raise RuntimeError("Local main is ahead or diverged. No merge or reset was attempted.")
-    if git("status", "--porcelain", "--untracked-files=normal") or git("rev-parse", "HEAD") != local:
+    if git("status", "--porcelain", "--untracked-files=normal") or git("rev-parse", "HEAD") != local or git("branch", "--show-current") != "main":
         raise RuntimeError("Local state changed during fetch. Retry after inspecting Git status.")
     git("merge", "--ff-only", remote)
     if git("rev-parse", "HEAD") != remote:
@@ -124,8 +124,8 @@ def main():
     mode = parser.parse_args().mode
     try:
         if mode in ("update", "update-play"):
-            if mode == "update-play" and occupied():
-                raise RuntimeError("Close the old game server before updating and playing.")
+            if occupied():
+                raise RuntimeError("Close the old game server before updating.")
             print("Current commit:",version(),flush=True)
             print("Verified main:",check_update(),flush=True)
             if mode == "update-play":

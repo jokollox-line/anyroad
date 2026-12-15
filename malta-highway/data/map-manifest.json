@@ -10,5 +10,6 @@
     "malta-map-5.txt",
     "malta-map-6.txt"
   ],
-  "license": "ODbL-1.0"
+  "license": "ODbL-1.0",
+  "version": "malta-osm-2026-12-14-v1"
 }

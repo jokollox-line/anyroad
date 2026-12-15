@@ -8,14 +8,11 @@ export const stations=Object.freeze({
 });
 export function soundCloudURL(raw){
  if(typeof raw!=='string'||raw.length>2048)return null;
- try{const u=new URL(raw.trim());if(u.protocol!=='https:'||u.hostname!=='soundcloud.com'||u.port||u.username||u.password)return null;
- const parts=u.pathname.split('/').filter(Boolean);if(![2,3].includes(parts.length)||!parts.every(p=>/^[a-zA-Z0-9_-]+$/.test(p)))return null;
- if(parts.length===3&&parts[1]!=='sets')return null;
- if(['sets','tracks','likes','reposts','albums','popular-tracks','followers','following','spotlight'].includes(parts[1])&&parts.length===2)return null;
- if(['discover','stream','you','search','charts','settings','upload','pages','terms-of-use'].includes(parts[0]))return null;
- return 'https://soundcloud.com/'+parts.join('/');
- }catch{return null}
+ const match=/^https:\/\/soundcloud\.com\/([a-zA-Z0-9_-]+)\/([a-zA-Z0-9_-]+)(?:\/([a-zA-Z0-9_-]+))?\/?(?:[?#][^\s]*)?$/.exec(raw.trim());if(!match)return null;const [,user,track,third]=match;
+ if(third&&track!=='sets')return null;if(!third&&['sets','tracks','likes','reposts','albums','popular-tracks','followers','following','spotlight'].includes(track))return null;
+ if(['discover','stream','you','search','charts','settings','upload','pages','terms-of-use'].includes(user))return null;
+ return 'https://soundcloud.com/'+user+'/'+track+(third?'/'+third:'');
 }
 export function normalizeRadio(raw){const v=raw&&typeof raw==='object'?raw:{};return {source:Object.hasOwn(stations,v.source)?v.source:'original',url:soundCloudURL(v.url)||'',volume:Number.isFinite(v.volume)?Math.max(0,Math.min(1,v.volume)):.8,favorites:Array.isArray(v.favorites)?[...new Set(v.favorites.filter(s=>Object.hasOwn(stations,s)&&s!=='off'))]:[]}}
-export function widgetURL(raw){const url=soundCloudURL(raw);if(!url)return null;const p=new URL('https://w.soundcloud.com/player/');p.searchParams.set('url',url);p.searchParams.set('auto_play','false');p.searchParams.set('show_user','true');p.searchParams.set('show_artwork','true');p.searchParams.set('single_active','true');return p.href}
+export function widgetURL(raw){const url=soundCloudURL(raw);return url?'https://w.soundcloud.com/player/?url='+encodeURIComponent(url)+'&auto_play=false&show_user=true&show_artwork=true&single_active=true':null}
 export function createSourceGate(){let generation=0;return {next:()=>++generation,current:id=>id===generation}}

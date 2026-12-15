@@ -5,7 +5,7 @@ const run=async html=>{
  const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+a.length);assert(i>=0&&j>i,'Missing production section: '+a);return html.slice(i,j)};
  new Function(html.split('<script type="module">')[1].split('</script>')[0].replace(/^\s*import[^\n]*\n/m,''));
  const handling=cut('const handling=','// Fictional game locations');
- const clock=cut('function frame(now){','if(qaEnabled)Object.defineProperty');
+ const clock=cut('function frame(now){','function assetReport()');
  const jump=cut("const pressed=keys.has(' ');","const steps=Math.max(1,Math.ceil(Math.hypot(walkVX");
  const harness=new Function('rate','wetness','vehicle','pause',
  "const fixedStep=1/60,maxSteps=5,T={MathUtils:{clamp:(v,a,b)=>Math.max(a,Math.min(b,v))}};"+

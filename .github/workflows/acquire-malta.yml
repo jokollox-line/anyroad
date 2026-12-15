@@ -1,0 +1,78 @@
+name: Acquire Malta public geography
+on:
+  push:
+    paths:
+      - '.github/workflows/acquire-malta.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  osm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download national OpenStreetMap extract
+        run: |
+          mkdir -p raw
+          curl --fail --location --retry 3 --max-time 300 https://download.geofabrik.de/europe/malta-latest.osm.pbf -o raw/malta.osm.pbf
+          curl --fail --location --retry 3 https://download.geofabrik.de/europe/malta-latest.osm.pbf.md5 -o raw/malta-latest.osm.pbf.md5
+          (cd raw; sed 's/malta-latest.osm.pbf/malta.osm.pbf/' malta-latest.osm.pbf.md5 | md5sum -c -)
+          echo 'OpenStreetMap contributors; ODbL 1.0; https://www.openstreetmap.org/copyright' > raw/ATTRIBUTION.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: malta-osm-source
+          path: raw/
+          retention-days: 7
+  elevation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [dtm, dsm]
+    env:
+      DATASET: ${{ matrix.dataset }}
+      GDAL_HTTP_TIMEOUT: '180'
+      GDAL_HTTP_MAX_RETRY: '2'
+    steps:
+      - name: Install GDAL
+        run: sudo apt-get update && sudo apt-get install -y gdal-bin
+      - name: Retrieve national elevation coverage (approximately 5 metres)
+        run: |
+          mkdir -p raw
+          python3 - <<'PY'
+          import os, urllib.request, xml.etree.ElementTree as ET, subprocess, pathlib
+          key=os.environ['DATASET']
+          url=f'https://malta.coverage.wetransform.eu/{key}_1m_2018/ows'
+          errors=[]
+          for version in ('2.0.1','2.1.0','1.1.1','1.0.0'):
+              try:
+                  request=url+'?SERVICE=WCS&REQUEST=GetCapabilities&VERSION='+version
+                  with urllib.request.urlopen(request,timeout=60) as response:
+                      root=ET.fromstring(response.read())
+                  ids=[e.text.strip() for e in root.iter() if e.tag.split('}')[-1] in ('CoverageId','Identifier','name') and e.text and e.text.strip()]
+                  matches=[i for i in ids if key in i.lower()]
+                  if not matches and len(set(ids))!=1: raise ValueError(f'No unambiguous coverage identifier: {ids}')
+                  name=(matches or ids)[0]
+                  config=ET.Element('WCS_GDAL')
+                  ET.SubElement(config,'ServiceURL').text=url+'?'
+                  ET.SubElement(config,'CoverageName').text=name
+                  ET.SubElement(config,'Version').text=root.attrib.get('version',version)
+                  path=pathlib.Path('coverage.xml')
+                  ET.ElementTree(config).write(path,encoding='utf-8',xml_declaration=True)
+                  out=f'raw/{key}.tif'
+                  subprocess.run(['gdal_translate','-projwin_srs','EPSG:4326','-projwin','14.15','36.10','14.61','35.79','-outsize','8300','6900','-r','bilinear','-co','COMPRESS=DEFLATE','-co','TILED=YES',str(path),out],check=True)
+                  subprocess.run(['gdalinfo','-json',out],check=True,stdout=open(f'raw/{key}-metadata.json','w'))
+                  break
+              except Exception as error:
+                  errors.append(str(error))
+                  pathlib.Path(f'raw/{key}.tif').unlink(missing_ok=True)
+                  print(version,error,flush=True)
+          else: raise RuntimeError('; '.join(errors))
+          pathlib.Path('raw/ATTRIBUTION.txt').write_text('Malta Planning Authority, 2018 LiDAR-derived '+key.upper()+', CC BY 4.0; cropped and resampled to approximately 5 metres. Source: '+url+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: malta-${{ matrix.dataset }}-5m
+          path: raw/
+          retention-days: 7

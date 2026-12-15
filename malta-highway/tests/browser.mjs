@@ -21,7 +21,7 @@ try{
   for(let i=0;i<20;i++){await page.keyboard.press('r');q=await state();assert(q.road&&q.land&&!q.onFoot&&q.replay==='none','reset '+i);assert.equal(q.speed,0);assert(q.traffic<=18)}
   await page.locator('#resetCar').click();await blur();assert((await state()).road);
   const parked=(await state()).position;await page.keyboard.press('f');await page.waitForFunction(()=>window.__maltaQA().onFoot);
-  await page.keyboard.press('Space');await page.waitForFunction(()=>window.__maltaQA().walker.y>.05,null,{timeout:5000});
+  await page.keyboard.down('Space');await page.waitForFunction(()=>window.__maltaQA().walker.y>.05,null,{timeout:5000});await page.keyboard.up('Space');
   await page.waitForFunction(()=>window.__maltaQA().walker.y===0,null,{timeout:5000});
   const foot=(await state()).walker;await page.keyboard.down('w');await page.waitForTimeout(450);await page.keyboard.up('w');q=await state();
   assert(Math.hypot(q.walker.x-foot.x,q.walker.z-foot.z)>.02,'walking moves player');assert.deepEqual(q.position,parked,'van remains parked');

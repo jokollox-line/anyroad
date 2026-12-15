@@ -1,0 +1,31 @@
+name: Import verified Malta Highway assets
+on:
+  push:
+    branches: [main]
+    paths: ['asset-inbox/*.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: malta-highway-asset-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python malta-highway/tools/import_assets.py
+      - name: Commit only validated assets and remove the uploaded archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- malta-highway/assets/
+          git rm -- asset-inbox/*.zip
+          git commit -m "Import verified Malta Highway asset library (465 files, 316 GLBs)"
+          git push origin HEAD:main

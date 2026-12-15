@@ -1,0 +1,73 @@
+name: Publish Malta national geographic data
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-malta-world.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: malta-national-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: malta-playable-worlds-30m
+          run-id: 49437750975
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/anyroad-data/worlds
+      - uses: actions/download-artifact@v4
+        with:
+          name: malta-osm-source
+          run-id: 49436021428
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/anyroad-data/source-osm
+      - name: Validate data and publish on a data-only branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, math
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'anyroad-data'/'worlds'
+          m=json.loads((p/'manifest.json').read_text())
+          assert m['format']=='anyroad-malta-chunks-v1' and len(m['tiles'])>100
+          for t in m['tiles']:
+              f=p/t['file']
+              assert f.parent==p and f.is_file() and f.stat().st_size<35_000_000
+              w=json.loads(f.read_text())
+              assert w['format']=='anyroad-world-0.2' and w['origin']==w['terrain']['origin']
+              g=w['terrain']; assert len(g['values'])==g['n']**2 and all(math.isfinite(x) for x in g['values'])
+          assert (p/'ATTRIBUTION.txt').is_file()
+          print('Validated',len(m['tiles']),'world tiles')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin national-data >/dev/null 2>&1; then
+            git fetch origin national-data
+            git switch -c national-data --track origin/national-data
+          else
+            git switch --orphan national-data
+          fi
+          mkdir -p worlds source-osm
+          cp -a "$RUNNER_TEMP/anyroad-data/worlds/." worlds/
+          cp -a "$RUNNER_TEMP/anyroad-data/source-osm/." source-osm/
+          cat > README.md <<'EOF'
+          # ANYROAD Malta — public geographic data only
+          This branch contains generated geographic data, not game source code.
+          Start at worlds/manifest.json. Each listed JSON file is a saved world chunk.
+          Source: OpenStreetMap contributors (ODbL 1.0), original extract in source-osm/.
+          The OSM-derived geographic database is available under ODbL 1.0.
+          https://www.openstreetmap.org/copyright
+          Elevation: Copernicus DEM GLO-30, cropped and reprojected, a surface model rather than a bare-earth terrain model. See worlds/ATTRIBUTION.txt for source attribution and licence.
+          No official 1m LiDAR or validated rooftop heights are included.
+          EOF
+          git add README.md worlds source-osm
+          git commit -m "Publish validated Malta geographic chunks" || { git diff --cached --quiet || exit 1; }
+          git push origin HEAD:refs/heads/national-data

@@ -41,11 +41,11 @@ jobs:
         run: |
           mkdir -p raw
           python3 - <<'PY'
-          import os, urllib.request, xml.etree.ElementTree as ET, subprocess, pathlib
+          import os, urllib.request, urllib.parse, xml.etree.ElementTree as ET, subprocess, pathlib
           key=os.environ['DATASET']
           url=f'https://malta.coverage.wetransform.eu/{key}_1m_2018/ows'
           errors=[]
-          for version in ('2.0.1','2.1.0','1.1.1','1.0.0'):
+          for version in ('2.0.1',):
               try:
                   request=url+'?SERVICE=WCS&REQUEST=GetCapabilities&VERSION='+version
                   with urllib.request.urlopen(request,timeout=60) as response:
@@ -59,9 +59,9 @@ jobs:
                   ET.SubElement(config,'CoverageName').text=name
                   ET.SubElement(config,'Version').text=root.attrib.get('version',version)
                   path=pathlib.Path('coverage.xml')
-                  ET.ElementTree(config).write(path,encoding='utf-8',xml_declaration=True)
+                  ET.ElementTree(config).write(path,encoding='utf-8',xml_declaration=False)
                   out=f'raw/{key}.tif'
-                  subprocess.run(['gdal_translate','-projwin_srs','EPSG:4326','-projwin','14.15','36.10','14.61','35.79','-outsize','8300','6900','-r','bilinear','-co','COMPRESS=DEFLATE','-co','TILED=YES',str(path),out],check=True)
+                  subprocess.run(['gdal_translate','-projwin_srs','EPSG:4326','-projwin','14.15','36.10','14.61','35.79','-outsize','8300','6900','-r','bilinear','-co','COMPRESS=DEFLATE','-co','TILED=YES','WCS:'+url+'?version=2.0.1&coverage='+urllib.parse.quote(name,safe=''),out],check=True)
                   subprocess.run(['gdalinfo','-json',out],check=True,stdout=open(f'raw/{key}-metadata.json','w'))
                   break
               except Exception as error:

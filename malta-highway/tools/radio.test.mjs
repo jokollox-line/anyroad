@@ -1,0 +1,12 @@
+import {stations,soundCloudURL,widgetURL,normalizeRadio,createSourceGate} from '../radio-stations.mjs';
+const assert=(v,m)=>{if(!v)throw Error(m)};
+assert(stations.vibe.name==='88.7 Vibe FM'&&stations.bay.name==='89.7 Bay','frequency');
+assert(stations.vibe.type==='external'&&stations.bay.type==='external','permission gate');
+assert(soundCloudURL('https://soundcloud.com/frekwenza-music/frekwenza-b2b-morris-vampa?utm_source=x')==='https://soundcloud.com/frekwenza-music/frekwenza-b2b-morris-vampa','public track');
+assert(soundCloudURL('https://soundcloud.com/artist/sets/mix')==='https://soundcloud.com/artist/sets/mix','playlist');
+for(const u of ['http://soundcloud.com/a/b','javascript:alert(1)','https://soundcloud.com.evil.test/a/b','https://soundcloud.com@evil.test/a/b','https://user@soundcloud.com/a/b','https://soundcloud.com:123/a/b','<iframe>','https://soundcloud.com/user','https://soundcloud.com/user/likes','https://soundcloud.com/user/track/s-secret','https://on.soundcloud.com/abc','https://soundcloud.com/discover/sets/a'])assert(soundCloudURL(u)===null,'reject '+u);
+const embed=widgetURL('https://soundcloud.com/a/b');assert(embed.startsWith('https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fa%2Fb&')&&embed.includes('auto_play=false')&&embed.includes('single_active=true'),'official visible widget');
+const prefs=normalizeRadio({source:'soundcloud',url:'https://soundcloud.com/a/b',volume:5,favorites:['bay','bay','evil','off']});assert(prefs.source==='soundcloud'&&prefs.volume===1&&prefs.favorites.join()==='bay','saved prefs');
+assert(normalizeRadio({source:'evil',url:'javascript:x'}).source==='original','safe fallback');
+const gate=createSourceGate(),a=gate.next(),b=gate.next();assert(!gate.current(a)&&gate.current(b),'stale events rejected');
+console.log('PASS: registry, external permission gates, track/playlist validation, injection rejection, official widget, preferences and stale-event gate');

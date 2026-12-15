@@ -1,0 +1,136 @@
+name: Malta terrain direct tiles and fallback
+on:
+  push:
+    paths:
+      - '.github/workflows/malta-terrain-tiles.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  copernicus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Fetch and crop public 30m DEM
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y gdal-bin
+          mkdir -p raw output
+          for lat in 35 36; do
+            tile="Copernicus_DSM_COG_10_N${lat}_00_E014_00_DEM"
+            curl --fail --location --retry 2 --max-time 180 "https://copernicus-dem-30m.s3.amazonaws.com/$tile/$tile.tif" -o "raw/$tile.tif"
+          done
+          gdalbuildvrt raw/malta.vrt raw/*.tif
+          gdalwarp -t_srs EPSG:32633 -te_srs EPSG:4326 -te 14.15 35.79 14.61 36.10 -tr 30 30 -tap -r bilinear -dstnodata -9999 -co COMPRESS=DEFLATE raw/malta.vrt output/malta-copernicus-30m.tif
+          gdalinfo -json -stats output/malta-copernicus-30m.tif > output/metadata.json
+          printf '%s\n' 'Copernicus DEM GLO-30, source: https://registry.opendata.aws/copernicus-dem/' '© DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018; provided under Copernicus DEM licence. Cropped and reprojected.' 'Digital SURFACE model, not bare-earth DTM. Do not use for individual building heights.' > output/ATTRIBUTION.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: malta-copernicus-30m
+          path: output/
+          retention-days: 7
+  lidar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [dtm, dsm]
+    env:
+      DATASET: ${{ matrix.dataset }}
+    steps:
+      - name: Install raster tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y gdal-bin python3-pyproj python3-gdal
+      - name: Request native coverage tiles and validate
+        run: |
+          mkdir -p output tiles
+          /usr/bin/python3 - <<'PY'
+          import os, pathlib, urllib.request, urllib.parse, xml.etree.ElementTree as ET, math, time, subprocess, json
+          from pyproj import CRS, Transformer
+          from osgeo import gdal
+          key=os.environ['DATASET']
+          cid=f'{key}_1m_2018'
+          base=f'https://malta.coverage.wetransform.eu/{cid}/ows'
+          def request(params):
+              url=base+'?'+urllib.parse.urlencode([('SERVICE','WCS'),('VERSION','2.0.1')]+params)
+              with urllib.request.urlopen(url,timeout=90) as r: return r.read()
+          meta=request([('REQUEST','DescribeCoverage'),('COVERAGEID',cid)])
+          pathlib.Path('output/describe.xml').write_bytes(meta)
+          root=ET.fromstring(meta)
+          local=lambda e:e.tag.split('}')[-1]
+          env=next(e for e in root.iter() if local(e)=='Envelope' and e.get('srsName') and e.get('axisLabels'))
+          labels=env.get('axisLabels').split()
+          crs=CRS.from_user_input(env.get('srsName'))
+          lower=list(map(float,next(e.text for e in env if local(e)=='lowerCorner').split()))
+          upper=list(map(float,next(e.text for e in env if local(e)=='upperCorner').split()))
+          assert len(labels)==2 and len(lower)==2
+          print('Native coverage:',labels,crs.to_string(),lower,upper,flush=True)
+          transformer=Transformer.from_crs('EPSG:4326',crs,always_xy=False)
+          # WGS84 official axis order is latitude, longitude. Destination uses native CRS order.
+          def native_box(w,s,e,n):
+              pts=[transformer.transform(y,x) for x in (w,e) for y in (s,n)]
+              bounds=[(max(lower[i],min(p[i] for p in pts)),min(upper[i],max(p[i] for p in pts))) for i in range(2)]
+              if any(a>=b for a,b in bounds): raise ValueError(f'Outside native extent: {bounds}')
+              return bounds
+          def fetch(w,s,e,n,path):
+              bounds=native_box(w,s,e,n)
+              args=[('REQUEST','GetCoverage'),('COVERAGEID',cid),('FORMAT','image/tiff')]+[('SUBSET',f'{label}({a:.10f},{b:.10f})') for label,(a,b) in zip(labels,bounds)]
+              errors=[]
+              for scale in (0.2,None):
+                  try:
+                      data=request(args+([('SCALEFACTOR',str(scale))] if scale else []))
+                      if data[:4] not in (b'II*\x00',b'MM\x00*',b'II+\x00',b'MM\x00+'):
+                          raise ValueError('Non-TIFF response: '+data[:500].decode(errors='replace'))
+                      pathlib.Path(path).write_bytes(data)
+                      ds=gdal.Open(path)
+                      if not ds or not ds.GetProjection() or ds.GetGeoTransform(can_return_null=True) is None:
+                          raise ValueError('Raster missing CRS or geotransform')
+                      if ds.RasterXSize<2 or ds.RasterYSize<2: raise ValueError('Raster too small')
+                      ds=None
+                      # Normalize each tile onto a consistent metric grid.
+                      normalized=path.replace('.tif','-5m.tif')
+                      subprocess.run(['gdalwarp','-q','-overwrite','-t_srs','EPSG:32633','-te_srs','EPSG:4326','-te',str(w),str(s),str(e),str(n),'-tr','5','5','-tap','-r','bilinear','-dstnodata','-9999','-co','COMPRESS=DEFLATE',path,normalized],check=True)
+                      pathlib.Path(path).unlink()
+                      return normalized
+                  except Exception as exc:
+                      errors.append(str(exc))
+                      pathlib.Path(path).unlink(missing_ok=True)
+              raise RuntimeError('; '.join(errors))
+          # Small inland pilot first; no large requests unless it passes.
+          pilot=fetch(14.448,35.907,14.458,35.917,'tiles/pilot.tif')
+          subprocess.run(['gdalinfo','-json','-stats',pilot],check=True,stdout=open('output/pilot.json','w'))
+          print('Pilot passed:',pilot,flush=True)
+          # Rectangles cover Malta, Gozo and Comino; overlap at boundaries.
+          regions=[(14.30,35.79,14.58,36.00),(14.17,35.99,14.39,36.09)]
+          step=0.025
+          good=[]; failed=[]; seen=set()
+          for w,s,e,n in regions:
+              for ix in range(math.floor(w/step),math.ceil(e/step)):
+                  for iy in range(math.floor(s/step),math.ceil(n/step)):
+                      if (ix,iy) in seen: continue
+                      seen.add((ix,iy))
+                      box=(ix*step,iy*step,(ix+1)*step,(iy+1)*step)
+                      try:
+                          good.append(fetch(*box,f'tiles/{ix}-{iy}.tif'))
+                          print('OK',box,flush=True)
+                      except Exception as exc:
+                          failed.append({'bbox':box,'error':str(exc)})
+                          print('FAILED',box,str(exc)[:300],flush=True)
+                      pathlib.Path('output/tile-report.json').write_text(json.dumps({'successful':len(good),'failed':failed,'planned_so_far':len(seen)},indent=2))
+                      time.sleep(0.35)
+          if not good: raise RuntimeError('No national tiles available')
+          subprocess.run(['gdalbuildvrt','-srcnodata','-9999','-vrtnodata','-9999','tiles/mosaic.vrt',*good],check=True)
+          subprocess.run(['gdal_translate','-co','COMPRESS=DEFLATE','-co','TILED=YES','tiles/mosaic.vrt',f'output/malta-{key}-5m.tif'],check=True)
+          subprocess.run(['gdalinfo','-json','-stats',f'output/malta-{key}-5m.tif'],check=True,stdout=open('output/metadata.json','w'))
+          pathlib.Path('output/ATTRIBUTION.txt').write_text(f'Malta Planning Authority, 2018 LiDAR-derived {key.upper()}, CC BY 4.0. Subset, reprojected and resampled to 5m. Source: {base}\nCheck tile-report.json for coverage gaps.\n')
+          if failed: print(f'Partial mosaic: {len(failed)} failed tiles; inspect coverage report before use.')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: malta-${{ matrix.dataset }}-direct-tiles
+          path: output/
+          retention-days: 7

@@ -1,0 +1,5 @@
+OpenStreetMap contributors; ODbL 1.0; https://www.openstreetmap.org/copyright
+
+Copernicus DEM GLO-30, source: https://registry.opendata.aws/copernicus-dem/
+© DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018; provided under Copernicus DEM licence. Cropped and reprojected.
+Digital SURFACE model, not bare-earth DTM. Do not use for individual building heights.

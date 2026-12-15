@@ -1,0 +1,13 @@
+{
+  "chunks": 406,
+  "road_way_instances": 63051,
+  "building_instances": 78105,
+  "missing_samples": 0,
+  "total_bytes": 104846444,
+  "elevation_range": [
+    -9.816418647766113,
+    250.4381866455078
+  ],
+  "skipped": 0,
+  "note": "Counts include overlapping instances, not unique national features. No render test."
+}

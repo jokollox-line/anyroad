@@ -1,7 +1,7 @@
 // Radio registry and validated, public SoundCloud URLs. No stream extraction or proxy.
 export const stations=Object.freeze({
  original:{name:'Original radio',type:'original',label:'Original in-game audio'},
- vibe:{name:'88.7 Vibe FM',type:'external',label:'Live FM · official player (external)',url:'https://vibe.mt/'},
+ vibe:{name:'88.7 Vibe FM',type:'external',label:'Live FM · official player (external)',url:'https://vibe.mt/player/'},
  bay:{name:'89.7 Bay',type:'external',label:'Live FM · official player (external)',url:'https://bay.com.mt/player/'},
  soundcloud:{name:'SoundCloud',type:'widget',label:'On-demand · official SoundCloud player'},
  off:{name:'Radio off',type:'off',label:'Radio off · vehicle sounds remain'}

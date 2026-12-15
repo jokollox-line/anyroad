@@ -49,3 +49,11 @@ export function normalMission(raw){
 export function completeMission(m,expected){if(m.number!==expected||m.stage!=='delivery')return null;return{number:m.number+1,stage:'pickup',items:[],completed:m.completed+1,pickup:null,drop:null}}
 export function fuelPurchase(cash,fuel,price=1.34){const litres=Math.max(0,Math.min(65-fuel,Math.max(0,cash)/price));return{litres,cash:Math.max(0,cash-litres*price),fuel:Math.min(65,fuel+litres)}}
 export function dashState(speed,throttle,top){const kmh=Math.abs(speed)*3.6,gear=speed<-.5?'R':kmh<1&&!throttle?'N':String(Math.min(6,1+Math.floor(kmh/Math.max(14,top*3.6/6))));const rpm=gear==='N'?800+Number(throttle)*1300:Math.min(6200,850+(kmh%Math.max(14,top*3.6/6))*145+Number(throttle)*350);return{kmh,gear,rpm}}
+
+export function reachableStops(graph,origin){
+ const s=origin.s,keys=[nodeKey(s.ax,s.az),nodeKey(s.bx,s.bz)],dirs=directions(s.tags),reverse=new Map();
+ for(const [k,n] of graph)for(const e of n.out){if(!reverse.has(e.to))reverse.set(e.to,[]);reverse.get(e.to).push(k)}
+ function visit(seeds,back){const seen=new Set(),stack=[...seeds];while(stack.length){const k=stack.pop();if(seen.has(k)||!graph.has(k))continue;seen.add(k);for(const q of back?reverse.get(k)||[]:graph.get(k).out.map(e=>e.to))if(!seen.has(q))stack.push(q)}return seen}
+ const from=visit(dirs.map(d=>keys[d===1?1:0]),false),to=visit(dirs.map(d=>keys[d===1?0:1]),true);
+ return s=>{if(s.tags?.access==='private'||s.tags?.access==='no'||s.tags?.motor_vehicle==='no')return false;const k=[nodeKey(s.ax,s.az),nodeKey(s.bx,s.bz)];return directions(s.tags).some(d=>from.has(k[d===1?0:1]))&&directions(s.tags).some(d=>to.has(k[d===1?1:0]))};
+}

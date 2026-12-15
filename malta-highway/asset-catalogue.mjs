@@ -6,7 +6,7 @@ export const roles=Object.freeze({
  townhouse:Array.from({length:10},(_,i)=>'townhouse_'+String(i+1).padStart(2,'0')),
  apartment:Array.from({length:10},(_,i)=>'apartment_'+String(i+1).padStart(2,'0')),
  tree:['olive_01','carob_01','palm_01','olive_02','carob_02','palm_02'],
- lamp:['streetlight_01'],pedestrian:['casual_man','casual_woman','elder_man','elder_woman','student_man','tourist_man','office_woman','office_man'],
+ lamp:['streetlight_01'],pedestrian:['casual_man','casual_woman','elder_man','elder_woman','student_man','student_woman','office_man','office_woman','tourist_man','tourist_woman','construction_worker','delivery_worker'],
  character:['delivery_worker','casual_man','construction_worker']
 });
 export const startupIds=['finishline_service_van','delivery_worker','townhouse_01','apartment_01','olive_01','streetlight_01','toyota_aygo_2015','casual_man','casual_woman'];

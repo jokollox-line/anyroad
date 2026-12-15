@@ -5,14 +5,14 @@ const run=async html=>{
  const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+a.length);assert(i>=0&&j>i,'Missing production section: '+a);return html.slice(i,j)};
  new Function(html.split('<script type="module">')[1].split('</script>')[0].replace(/^\s*import[^\n]*\n/m,''));
  const handling=cut('const handling=','// Fictional game locations');
- const clock=cut('function frame(now){','requestAnimationFrame(frame);bootGeo();');
+ const clock=cut('function frame(now){','if(qaEnabled)Object.defineProperty');
  const jump=cut("const pressed=keys.has(' ');","const steps=Math.max(1,Math.ceil(Math.hypot(walkVX");
  const harness=new Function('rate','wetness','vehicle','pause',
  "const fixedStep=1/60,maxSteps=5,T={MathUtils:{clamp:(v,a,b)=>Math.max(a,Math.min(b,v))}};"+
- "let last=null,debt=0,lastOriginalMap=-Infinity,previousPose=null,clockMap=null,replay=null,realMap={cars:[]},speed=0,heading=0,upgrade=0,jumpY=0,jumpV=0,jumpHeld=false;"+
- "const fleet=[{accel:12,top:32},{accel:15,top:42},{accel:10,top:35}],keys=new Set(),panel={hidden:true},van={position:{x:0,z:0}},document={hidden:false};"+
+ "let last=null,debt=0,lastOriginalMap=-Infinity,previousPose=null,clockMap=null,replay=null,realMap={cars:[],people:[]},speed=0,heading=0,upgrade=0,jumpY=0,jumpV=0,jumpHeld=false,impactCooldown=0,shake=0,onFoot=false,damage=0,yawKick=0,slideX=0,slideZ=0,paused=false,framesRendered=0,qaEnabled=false;"+
+ "const fleet=[{accel:12,top:32},{accel:15,top:42},{accel:10,top:35}],keys=new Set(),panel={hidden:true},van={position:{x:0,z:0},rotation:{y:0}},document={hidden:false};"+
  "let ticks=0,peak=0,brakeStart=0,brakeEnd=0;"+
- "const geoRoadFree=()=>true,sampleGraphics=()=>{},snapshotPose=()=>null,geoStream=()=>{},geoGameplayFrame=()=>{},updateInstruments=()=>{},drawGeoHud=()=>{},drawMap=()=>{},renderInterpolated=()=>{},requestAnimationFrame=()=>{};"+
+ "const geoRoadFree=()=>true,geoVehicleFree=()=>true,modeTick=()=>{},sampleGraphics=()=>{},snapshotPose=()=>null,geoStream=()=>{},geoGameplayFrame=()=>{},updateInstruments=()=>{},drawGeoHud=()=>{},drawMap=()=>{},renderInterpolated=()=>{},requestAnimationFrame=()=>{};"+
  handling+clock+
  "function geoFrame(dt){ticks++;const t=ticks/60;if(ticks===241)brakeStart=van.position.z;geoDriveStep(realMap,van.position,dt,t<=4,t>4&&t<=5,false,false);if(ticks===300)brakeEnd=van.position.z;if(ticks===1)keys.add(' ');else keys.delete(' ');"+jump+"peak=Math.max(peak,jumpY)}"+
  "frame(0);for(let i=1;i<=rate*5;i++)frame(i*1000/rate);if(pause)frame(65000);return {ticks,distance:van.position.z,brakeDistance:brakeEnd-brakeStart,peak,speed}");

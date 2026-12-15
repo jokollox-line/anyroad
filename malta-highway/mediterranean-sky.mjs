@@ -15,5 +15,5 @@ export function createMediterraneanSky(T,scene){
  const nightZ=new T.Color(0x101d36),clearZ=new T.Color(0x4aa8e4),nightH=new T.Color(0x293d54),clearH=new T.Color(0xc9e6ef),sunset=new T.Color(0xf0b77e),stormZ=new T.Color(0x536e82),stormH=new T.Color(0x9daeb4),cloudDay=new T.Color(0xf8f5e9),cloudNight=new T.Color(0x30405a),sunColor=new T.Color(),warmSun=new T.Color(0xffc58a),rainSun=new T.Color(0xd4e1f0);
  function update(hour,wetness,quality,time){const v=lightState(hour,wetness);u.zenith.value.copy(nightZ).lerp(clearZ,v.day).lerp(stormZ,v.rain*.7);u.horizon.value.copy(nightH).lerp(clearH,v.day).lerp(sunset,v.warm*(1-v.rain)*.75).lerp(stormH,v.rain*.78);u.cloud.value.copy(cloudNight).lerp(cloudDay,v.day).lerp(stormH,v.rain*.7);u.day.value=v.day;u.rain.value=v.rain;u.detail.value=quality>=2?1:0;u.time.value=time;sunColor.set(0xfff0d7).lerp(warmSun,v.warm*.65).lerp(rainSun,v.rain*.5);return{intensity:v.intensity,horizon:u.horizon.value,sun:sunColor}}
  function follow(camera){mesh.position.copy(camera.position);mesh.scale.setScalar(Math.max(10,camera.far*.85))}
- return{update,follow}
+ update(8,0,2,0);return{update,follow}
 }

@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   regression:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -25,8 +25,10 @@ jobs:
           node malta-highway/tools/modes.test.mjs
           node malta-highway/tests/gameplay.test.mjs
           node malta-highway/tests/map-gameplay.test.mjs
+          node malta-highway/tests/world-planner.test.mjs
+          node malta-highway/tests/world-map.test.mjs
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -41,8 +43,8 @@ jobs:
           trap 'kill $!' EXIT
           node malta-highway/tests/browser.mjs
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
-          name: malta-qa-failure
-          path: malta-qa-failure.png
+          name: malta-world-qa
+          path: malta-qa-*.png
           if-no-files-found: ignore

@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {voiceGain} from './proximity.mjs';
+const a={locality:'mosta',position:{x:0,y:0,z:0}};
+const b=(x,extra={})=>({...a,position:{x,y:0,z:0},...extra});
+test('voice fades with distance',()=>{assert.equal(voiceGain(a,b(0)),1);assert.ok(voiceGain(a,b(5))>voiceGain(a,b(10)));assert.equal(voiceGain(a,b(15)),0);});
+test('voice modes',()=>{assert.equal(voiceGain(a,b(3,{voiceMode:'whisper'})),0);assert.ok(voiceGain(a,b(20,{voiceMode:'shout'}))>0);});
+test('locality isolation',()=>assert.equal(voiceGain(a,b(0,{locality:'qormi'})),0));
+test('closed windows',()=>assert.equal(voiceGain(a,b(0,{insideVehicle:true,windowsOpen:false})),0.3));
+test('same vehicle',()=>assert.equal(voiceGain({...a,vehicleId:'v'},b(0,{vehicleId:'v'})),0.9));

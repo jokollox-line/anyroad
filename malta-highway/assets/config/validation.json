@@ -1,0 +1,109 @@
+{
+  "validation": "custom structural checks and trimesh import; not Khronos validator or live game testing",
+  "models": 316,
+  "errors": [],
+  "categories": {
+    "buildings": {
+      "count": 35,
+      "triangle_range": [
+        204,
+        1932
+      ],
+      "size_bytes_range": [
+        25516,
+        231520
+      ]
+    },
+    "commercial": {
+      "count": 45,
+      "triangle_range": [
+        12,
+        264
+      ],
+      "size_bytes_range": [
+        1844,
+        32504
+      ]
+    },
+    "environment": {
+      "count": 60,
+      "triangle_range": [
+        24,
+        240
+      ],
+      "size_bytes_range": [
+        3372,
+        24612
+      ]
+    },
+    "people": {
+      "count": 20,
+      "triangle_range": [
+        1628,
+        1720
+      ],
+      "size_bytes_range": [
+        264752,
+        278248
+      ]
+    },
+    "street": {
+      "count": 98,
+      "triangle_range": [
+        24,
+        592
+      ],
+      "size_bytes_range": [
+        3400,
+        47304
+      ]
+    },
+    "vegetation": {
+      "count": 25,
+      "triangle_range": [
+        84,
+        700
+      ],
+      "size_bytes_range": [
+        10500,
+        62656
+      ]
+    },
+    "vehicles": {
+      "count": 33,
+      "triangle_range": [
+        356,
+        1052
+      ],
+      "size_bytes_range": [
+        31672,
+        96140
+      ]
+    }
+  },
+  "audio_files": 21,
+  "map_features": {
+    "Polygon": 2,
+    "MultiPolygon": 1,
+    "LineString": 5357
+  },
+  "map_sha256": "e9a3682945058c144d53fa815cb10e070b2cbd48908b5cba616f2b06935e870f",
+  "budget_status_triangles": {
+    "below": 93,
+    "within": 156,
+    "not_applicable": 67
+  },
+  "budget_status_bytes": {
+    "below": 76,
+    "within": 173,
+    "not_applicable": 67
+  },
+  "limitations": [
+    "Procedural approximations, not exact image-to-3D or manufacturer models.",
+    "People have glTF skins and animated joints, but weights are rigid (no smooth joint blending).",
+    "Some prop variants share geometry; shops are shell models with separate interior props.",
+    "Road sign graphics stylized, not official traffic engineering drawings.",
+    "Material WebP files are separate and not automatically bound to all GLBs.",
+    "No LOD files, mesh compression extension, or game integration test."
+  ]
+}

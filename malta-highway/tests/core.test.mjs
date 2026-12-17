@@ -1,3 +1,4 @@
+import {circleHits} from '../footprint.mjs';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const source=readFileSync(new URL('../index.html',import.meta.url),'utf8');
@@ -6,7 +7,7 @@ const module=source.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
 new Function(module.replace(/^\s*import[^\n]*\n/m,''));
 assert.equal((source.match(/function frame\(now\)/g)||[]).length,1,'one frame scheduler');
 assert(!range('function geoFrame(','const target=new T.Vector3()').includes('requestAnimationFrame'),'geo simulation does not schedule frames');
-const {rectContact,hitsGeoBlock}=new Function(range('function hitsGeoBlock(','function geoFootFree(')+range('function rectContact(','function geoVehicleFree(')+'return {rectContact,hitsGeoBlock}')();
+const {rectContact,hitsGeoBlock}=new Function('circleHits',range('function hitsGeoBlock(','function geoFootFree(')+range('function rectContact(','function geoVehicleFree(')+'return {rectContact,hitsGeoBlock}')(circleHits);
 const a={x:0,z:0,a:0,w:1,l:2};
 let cases=0;const check=(condition,label)=>{assert(condition,label);cases++};
 check(rectContact(a,{...a,x:2.1})===null,'side separation');

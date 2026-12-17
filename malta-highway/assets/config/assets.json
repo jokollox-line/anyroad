@@ -11153,6 +11153,1383 @@
       ],
       "triangle_status": "within",
       "size_status": "within"
+    },
+    {
+      "id": "mt_dense0",
+      "category": "buildings",
+      "path": "models/buildings/mt_dense0.glb",
+      "bytes": 18580,
+      "triangles": 1080,
+      "dimensions_m": [
+        9.25,
+        13.6,
+        11.275
+      ],
+      "bounds_m": [
+        [
+          -4.625,
+          0.0,
+          -5.175
+        ],
+        [
+          4.625,
+          13.6,
+          6.1
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_dense1",
+      "category": "buildings",
+      "path": "models/buildings/mt_dense1.glb",
+      "bytes": 22464,
+      "triangles": 1356,
+      "dimensions_m": [
+        11.25,
+        16.7,
+        11.275
+      ],
+      "bounds_m": [
+        [
+          -5.625,
+          0.0,
+          -5.175
+        ],
+        [
+          5.625,
+          16.7,
+          6.1
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_dense2",
+      "category": "buildings",
+      "path": "models/buildings/mt_dense2.glb",
+      "bytes": 18572,
+      "triangles": 1080,
+      "dimensions_m": [
+        13.25,
+        13.6,
+        11.275
+      ],
+      "bounds_m": [
+        [
+          -6.625,
+          0.0,
+          -5.175
+        ],
+        [
+          6.625,
+          13.6,
+          6.1
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_dense3",
+      "category": "buildings",
+      "path": "models/buildings/mt_dense3.glb",
+      "bytes": 22464,
+      "triangles": 1356,
+      "dimensions_m": [
+        15.25,
+        16.7,
+        11.275
+      ],
+      "bounds_m": [
+        [
+          -7.625,
+          0.0,
+          -5.175
+        ],
+        [
+          7.625,
+          16.7,
+          6.1
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_villa0",
+      "category": "buildings",
+      "path": "models/buildings/mt_villa0.glb",
+      "bytes": 12628,
+      "triangles": 672,
+      "dimensions_m": [
+        9.25,
+        7.4,
+        12.835
+      ],
+      "bounds_m": [
+        [
+          -4.625,
+          0.0,
+          -5.175
+        ],
+        [
+          4.625,
+          7.4,
+          7.66
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_villa1",
+      "category": "buildings",
+      "path": "models/buildings/mt_villa1.glb",
+      "bytes": 16820,
+      "triangles": 888,
+      "dimensions_m": [
+        11.25,
+        10.5,
+        12.835
+      ],
+      "bounds_m": [
+        [
+          -5.625,
+          0.0,
+          -5.175
+        ],
+        [
+          5.625,
+          10.5,
+          7.66
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_villa2",
+      "category": "buildings",
+      "path": "models/buildings/mt_villa2.glb",
+      "bytes": 13756,
+      "triangles": 672,
+      "dimensions_m": [
+        13.25,
+        7.4,
+        12.835
+      ],
+      "bounds_m": [
+        [
+          -6.625,
+          0.0,
+          -5.175
+        ],
+        [
+          6.625,
+          7.4,
+          7.66
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_villa3",
+      "category": "buildings",
+      "path": "models/buildings/mt_villa3.glb",
+      "bytes": 16804,
+      "triangles": 888,
+      "dimensions_m": [
+        15.25,
+        10.5,
+        12.835
+      ],
+      "bounds_m": [
+        [
+          -7.625,
+          0.0,
+          -5.175
+        ],
+        [
+          7.625,
+          10.5,
+          7.66
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_historic0",
+      "category": "buildings",
+      "path": "models/buildings/mt_historic0.glb",
+      "bytes": 19932,
+      "triangles": 1176,
+      "dimensions_m": [
+        9.25,
+        10.5,
+        11.275
+      ],
+      "bounds_m": [
+        [
+          -4.625,
+          0.0,
+          -5.175
+        ],
+        [
+          4.625,
+          10.5,
+          6.1
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_historic1",
+      "category": "buildings",
+      "path": "models/buildings/mt_historic1.glb",
+      "bytes": 25496,
+      "triangles": 1572,
+      "dimensions_m": [
+        11.25,
+        13.6,
+        11.275
+      ],
+      "bounds_m": [
+        [
+          -5.625,
+          0.0,
+          -5.175
+        ],
+        [
+          5.625,
+          13.6,
+          6.1
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_historic2",
+      "category": "buildings",
+      "path": "models/buildings/mt_historic2.glb",
+      "bytes": 19928,
+      "triangles": 1176,
+      "dimensions_m": [
+        13.25,
+        10.5,
+        11.275
+      ],
+      "bounds_m": [
+        [
+          -6.625,
+          0.0,
+          -5.175
+        ],
+        [
+          6.625,
+          10.5,
+          6.1
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_historic3",
+      "category": "buildings",
+      "path": "models/buildings/mt_historic3.glb",
+      "bytes": 25496,
+      "triangles": 1572,
+      "dimensions_m": [
+        15.25,
+        13.6,
+        11.275
+      ],
+      "bounds_m": [
+        [
+          -7.625,
+          0.0,
+          -5.175
+        ],
+        [
+          7.625,
+          13.6,
+          6.1
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_coast0",
+      "category": "buildings",
+      "path": "models/buildings/mt_coast0.glb",
+      "bytes": 21844,
+      "triangles": 1308,
+      "dimensions_m": [
+        9.25,
+        19.8,
+        11.095
+      ],
+      "bounds_m": [
+        [
+          -4.625,
+          0.0,
+          -5.175
+        ],
+        [
+          4.625,
+          19.8,
+          5.92
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_coast1",
+      "category": "buildings",
+      "path": "models/buildings/mt_coast1.glb",
+      "bytes": 25444,
+      "triangles": 1524,
+      "dimensions_m": [
+        11.25,
+        22.9,
+        11.155
+      ],
+      "bounds_m": [
+        [
+          -5.625,
+          0.0,
+          -5.175
+        ],
+        [
+          5.625,
+          22.9,
+          5.98
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_coast2",
+      "category": "buildings",
+      "path": "models/buildings/mt_coast2.glb",
+      "bytes": 22384,
+      "triangles": 1308,
+      "dimensions_m": [
+        13.25,
+        19.8,
+        11.095
+      ],
+      "bounds_m": [
+        [
+          -6.625,
+          0.0,
+          -5.175
+        ],
+        [
+          6.625,
+          19.8,
+          5.92
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_coast3",
+      "category": "buildings",
+      "path": "models/buildings/mt_coast3.glb",
+      "bytes": 25428,
+      "triangles": 1524,
+      "dimensions_m": [
+        15.25,
+        22.9,
+        11.155
+      ],
+      "bounds_m": [
+        [
+          -7.625,
+          0.0,
+          -5.175
+        ],
+        [
+          7.625,
+          22.9,
+          5.98
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_rural0",
+      "category": "buildings",
+      "path": "models/buildings/mt_rural0.glb",
+      "bytes": 9672,
+      "triangles": 468,
+      "dimensions_m": [
+        9.25,
+        4.3,
+        12.835
+      ],
+      "bounds_m": [
+        [
+          -4.625,
+          0.0,
+          -5.175
+        ],
+        [
+          4.625,
+          4.3,
+          7.66
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_rural1",
+      "category": "buildings",
+      "path": "models/buildings/mt_rural1.glb",
+      "bytes": 14200,
+      "triangles": 744,
+      "dimensions_m": [
+        11.25,
+        7.4,
+        12.835
+      ],
+      "bounds_m": [
+        [
+          -5.625,
+          0.0,
+          -5.175
+        ],
+        [
+          5.625,
+          7.4,
+          7.66
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_rural2",
+      "category": "buildings",
+      "path": "models/buildings/mt_rural2.glb",
+      "bytes": 10264,
+      "triangles": 468,
+      "dimensions_m": [
+        13.25,
+        4.3,
+        12.835
+      ],
+      "bounds_m": [
+        [
+          -6.625,
+          0.0,
+          -5.175
+        ],
+        [
+          6.625,
+          4.3,
+          7.66
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_rural3",
+      "category": "buildings",
+      "path": "models/buildings/mt_rural3.glb",
+      "bytes": 14200,
+      "triangles": 744,
+      "dimensions_m": [
+        15.25,
+        7.4,
+        12.835
+      ],
+      "bounds_m": [
+        [
+          -7.625,
+          0.0,
+          -5.175
+        ],
+        [
+          7.625,
+          7.4,
+          7.66
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_village0",
+      "category": "buildings",
+      "path": "models/buildings/mt_village0.glb",
+      "bytes": 11180,
+      "triangles": 552,
+      "dimensions_m": [
+        9.25,
+        7.4,
+        11.275
+      ],
+      "bounds_m": [
+        [
+          -4.625,
+          0.0,
+          -5.175
+        ],
+        [
+          4.625,
+          7.4,
+          6.1
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_village1",
+      "category": "buildings",
+      "path": "models/buildings/mt_village1.glb",
+      "bytes": 15060,
+      "triangles": 828,
+      "dimensions_m": [
+        11.25,
+        10.5,
+        11.275
+      ],
+      "bounds_m": [
+        [
+          -5.625,
+          0.0,
+          -5.175
+        ],
+        [
+          5.625,
+          10.5,
+          6.1
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_village2",
+      "category": "buildings",
+      "path": "models/buildings/mt_village2.glb",
+      "bytes": 11172,
+      "triangles": 552,
+      "dimensions_m": [
+        13.25,
+        7.4,
+        11.275
+      ],
+      "bounds_m": [
+        [
+          -6.625,
+          0.0,
+          -5.175
+        ],
+        [
+          6.625,
+          7.4,
+          6.1
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_village3",
+      "category": "buildings",
+      "path": "models/buildings/mt_village3.glb",
+      "bytes": 15060,
+      "triangles": 828,
+      "dimensions_m": [
+        15.25,
+        10.5,
+        11.275
+      ],
+      "bounds_m": [
+        [
+          -7.625,
+          0.0,
+          -5.175
+        ],
+        [
+          7.625,
+          10.5,
+          6.1
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_city",
+      "category": "vehicles",
+      "path": "models/vehicles/mt_city.glb",
+      "bytes": 21980,
+      "triangles": 984,
+      "dimensions_m": [
+        1.8628,
+        1.4875,
+        3.5523
+      ],
+      "bounds_m": [
+        [
+          -0.9314,
+          0.0,
+          -1.77
+        ],
+        [
+          0.9314,
+          1.4875,
+          1.7823
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_roadster",
+      "category": "vehicles",
+      "path": "models/vehicles/mt_roadster.glb",
+      "bytes": 22208,
+      "triangles": 984,
+      "dimensions_m": [
+        1.8424,
+        1.2175,
+        3.52215
+      ],
+      "bounds_m": [
+        [
+          -0.9212,
+          0.0,
+          -1.755
+        ],
+        [
+          0.9212,
+          1.2175,
+          1.76715
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_compact",
+      "category": "vehicles",
+      "path": "models/vehicles/mt_compact.glb",
+      "bytes": 22216,
+      "triangles": 984,
+      "dimensions_m": [
+        1.9189,
+        1.5275,
+        4.1553
+      ],
+      "bounds_m": [
+        [
+          -0.95945,
+          0.0,
+          -2.07
+        ],
+        [
+          0.95945,
+          1.5275,
+          2.0853
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_coupe",
+      "category": "vehicles",
+      "path": "models/vehicles/mt_coupe.glb",
+      "bytes": 22200,
+      "triangles": 984,
+      "dimensions_m": [
+        2.1688,
+        1.3075,
+        4.78845
+      ],
+      "bounds_m": [
+        [
+          -1.0844,
+          0.0,
+          -2.385
+        ],
+        [
+          1.0844,
+          1.3075,
+          2.40345
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_saloon",
+      "category": "vehicles",
+      "path": "models/vehicles/mt_saloon.glb",
+      "bytes": 21988,
+      "triangles": 984,
+      "dimensions_m": [
+        2.026,
+        1.4975,
+        4.698
+      ],
+      "bounds_m": [
+        [
+          -1.013,
+          0.0,
+          -2.34
+        ],
+        [
+          1.013,
+          1.4975,
+          2.358
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_suv",
+      "category": "vehicles",
+      "path": "models/vehicles/mt_suv.glb",
+      "bytes": 22200,
+      "triangles": 984,
+      "dimensions_m": [
+        2.0974,
+        1.7575,
+        4.66785
+      ],
+      "bounds_m": [
+        [
+          -1.0487,
+          0.0,
+          -2.325
+        ],
+        [
+          1.0487,
+          1.7575,
+          2.34285
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_courier",
+      "category": "vehicles",
+      "path": "models/vehicles/mt_courier.glb",
+      "bytes": 22528,
+      "triangles": 1008,
+      "dimensions_m": [
+        2.0872,
+        2.0075,
+        4.64775
+      ],
+      "bounds_m": [
+        [
+          -1.0436,
+          0.0,
+          -2.315
+        ],
+        [
+          1.0436,
+          2.0075,
+          2.33275
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_pickup",
+      "category": "vehicles",
+      "path": "models/vehicles/mt_pickup.glb",
+      "bytes": 22660,
+      "triangles": 1020,
+      "dimensions_m": [
+        2.1178,
+        1.8575,
+        5.2005
+      ],
+      "bounds_m": [
+        [
+          -1.0589,
+          0.0,
+          -2.59
+        ],
+        [
+          1.0589,
+          1.8575,
+          2.6105
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_taxi",
+      "category": "vehicles",
+      "path": "models/vehicles/mt_taxi.glb",
+      "bytes": 22796,
+      "triangles": 996,
+      "dimensions_m": [
+        2.0464,
+        1.76,
+        4.698
+      ],
+      "bounds_m": [
+        [
+          -1.0232,
+          0.0,
+          -2.34
+        ],
+        [
+          1.0232,
+          1.76,
+          2.358
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_utility",
+      "category": "vehicles",
+      "path": "models/vehicles/mt_utility.glb",
+      "bytes": 22652,
+      "triangles": 1020,
+      "dimensions_m": [
+        2.179,
+        1.9875,
+        5.4618
+      ],
+      "bounds_m": [
+        [
+          -1.0895,
+          0.0,
+          -2.72
+        ],
+        [
+          1.0895,
+          1.9875,
+          2.7418
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_estate",
+      "category": "vehicles",
+      "path": "models/vehicles/mt_estate.glb",
+      "bytes": 22168,
+      "triangles": 984,
+      "dimensions_m": [
+        2.0464,
+        1.5375,
+        4.7985
+      ],
+      "bounds_m": [
+        [
+          -1.0232,
+          0.0,
+          -2.39
+        ],
+        [
+          1.0232,
+          1.5375,
+          2.4085
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_bus",
+      "category": "vehicles",
+      "path": "models/vehicles/mt_bus.glb",
+      "bytes": 23804,
+      "triangles": 1104,
+      "dimensions_m": [
+        2.7604,
+        3.1675,
+        10.6275
+      ],
+      "bounds_m": [
+        [
+          -1.3802,
+          0.0,
+          -5.29
+        ],
+        [
+          1.3802,
+          3.1675,
+          5.3375
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_service",
+      "category": "vehicles",
+      "path": "models/vehicles/mt_service.glb",
+      "bytes": 79232,
+      "triangles": 5052,
+      "dimensions_m": [
+        2.128,
+        2.265,
+        4.5521
+      ],
+      "bounds_m": [
+        [
+          -1.064,
+          0.0,
+          -2.285
+        ],
+        [
+          1.064,
+          2.265,
+          2.2671
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_dome",
+      "category": "street",
+      "path": "models/street/mt_dome.glb",
+      "bytes": 10568,
+      "triangles": 636,
+      "dimensions_m": [
+        13.2,
+        21.45,
+        16.6
+      ],
+      "bounds_m": [
+        [
+          -6.6,
+          0.0,
+          -8.0
+        ],
+        [
+          6.6,
+          21.45,
+          8.6
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_bell",
+      "category": "street",
+      "path": "models/street/mt_bell.glb",
+      "bytes": 10604,
+      "triangles": 636,
+      "dimensions_m": [
+        13.2,
+        21.45,
+        16.6
+      ],
+      "bounds_m": [
+        [
+          -6.6,
+          0.0,
+          -8.0
+        ],
+        [
+          6.6,
+          21.45,
+          8.6
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_gate",
+      "category": "street",
+      "path": "models/street/mt_gate.glb",
+      "bytes": 2352,
+      "triangles": 36,
+      "dimensions_m": [
+        17.0,
+        8.24,
+        6.025
+      ],
+      "bounds_m": [
+        [
+          -8.5,
+          0.0,
+          -3.0
+        ],
+        [
+          8.5,
+          8.24,
+          3.025
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_bastion",
+      "category": "street",
+      "path": "models/street/mt_bastion.glb",
+      "bytes": 2680,
+      "triangles": 96,
+      "dimensions_m": [
+        17.0,
+        12.94,
+        6.0
+      ],
+      "bounds_m": [
+        [
+          -8.5,
+          0.0,
+          -3.0
+        ],
+        [
+          8.5,
+          12.94,
+          3.0
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_shelter",
+      "category": "street",
+      "path": "models/street/mt_shelter.glb",
+      "bytes": 4464,
+      "triangles": 96,
+      "dimensions_m": [
+        3.4,
+        2.575,
+        1.7
+      ],
+      "bounds_m": [
+        [
+          -1.7,
+          0.0,
+          -0.85
+        ],
+        [
+          1.7,
+          2.575,
+          0.85
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_bench",
+      "category": "street",
+      "path": "models/street/mt_bench.glb",
+      "bytes": 2096,
+      "triangles": 48,
+      "dimensions_m": [
+        2.0,
+        1.03,
+        0.61
+      ],
+      "bounds_m": [
+        [
+          -1.0,
+          0.0,
+          -0.31
+        ],
+        [
+          1.0,
+          1.03,
+          0.3
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_kiosk",
+      "category": "street",
+      "path": "models/street/mt_kiosk.glb",
+      "bytes": 5184,
+      "triangles": 108,
+      "dimensions_m": [
+        3.4,
+        2.575,
+        1.7
+      ],
+      "bounds_m": [
+        [
+          -1.7,
+          0.0,
+          -0.85
+        ],
+        [
+          1.7,
+          2.575,
+          0.85
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_planter",
+      "category": "street",
+      "path": "models/street/mt_planter.glb",
+      "bytes": 5952,
+      "triangles": 360,
+      "dimensions_m": [
+        1.272,
+        1.73,
+        1.272
+      ],
+      "bounds_m": [
+        [
+          -0.636,
+          0.0,
+          -0.636
+        ],
+        [
+          0.636,
+          1.73,
+          0.636
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_rubble",
+      "category": "street",
+      "path": "models/street/mt_rubble.glb",
+      "bytes": 8776,
+      "triangles": 480,
+      "dimensions_m": [
+        5.06,
+        0.87,
+        0.53
+      ],
+      "bounds_m": [
+        [
+          -2.485,
+          0.005,
+          -0.265
+        ],
+        [
+          2.575,
+          0.875,
+          0.265
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_solar",
+      "category": "street",
+      "path": "models/street/mt_solar.glb",
+      "bytes": 2784,
+      "triangles": 96,
+      "dimensions_m": [
+        3.96,
+        1.04,
+        2.0
+      ],
+      "bounds_m": [
+        [
+          -1.98,
+          0.0,
+          -1.0
+        ],
+        [
+          1.98,
+          1.04,
+          1.0
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_quay",
+      "category": "street",
+      "path": "models/street/mt_quay.glb",
+      "bytes": 3272,
+      "triangles": 96,
+      "dimensions_m": [
+        17.0,
+        2.14,
+        6.0
+      ],
+      "bounds_m": [
+        [
+          -8.5,
+          0.0,
+          -3.0
+        ],
+        [
+          8.5,
+          2.14,
+          3.0
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_ramp",
+      "category": "street",
+      "path": "models/street/mt_ramp.glb",
+      "bytes": 984,
+      "triangles": 12,
+      "dimensions_m": [
+        3.0,
+        1.3,
+        4.0
+      ],
+      "bounds_m": [
+        [
+          -1.5,
+          0.0,
+          -2.0
+        ],
+        [
+          1.5,
+          1.3,
+          2.0
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_boat",
+      "category": "street",
+      "path": "models/street/mt_boat.glb",
+      "bytes": 3276,
+      "triangles": 48,
+      "dimensions_m": [
+        2.76,
+        2.36,
+        7.8
+      ],
+      "bounds_m": [
+        [
+          -1.38,
+          0.005,
+          -3.9
+        ],
+        [
+          1.38,
+          2.365,
+          3.9
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "mt_fountain",
+      "category": "street",
+      "path": "models/street/mt_fountain.glb",
+      "bytes": 4900,
+      "triangles": 240,
+      "dimensions_m": [
+        6.0,
+        2.73,
+        6.0
+      ],
+      "bounds_m": [
+        [
+          -3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          3.0,
+          2.73,
+          3.0
+        ]
+      ],
+      "forward": "+Z",
+      "collision": "box",
+      "source": "Original / tools/reconstruction.py"
     }
   ]
 }

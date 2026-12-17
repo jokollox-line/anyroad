@@ -1,0 +1,44 @@
+name: Malta cinematic rendering QA
+on:
+  pull_request:
+    paths:
+      - 'malta-highway/cinematic-rendering.mjs'
+      - 'malta-highway/tests/cinematic*.mjs'
+      - 'malta-highway/index.html'
+      - 'malta-highway/asset-library.mjs'
+      - 'malta-highway/harbour.mjs'
+      - '.github/workflows/malta-cinematic-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node malta-highway/tests/cinematic-rendering.test.mjs
+      - run: node malta-highway/tests/core.test.mjs
+  screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Capture baseline and cinematic render comparisons
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/malta-http.log 2>&1 &
+          trap 'kill $!' EXIT
+          node malta-highway/tests/cinematic-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: malta-cinematic-qa
+          path: malta-cinematic-qa/
+          if-no-files-found: warn

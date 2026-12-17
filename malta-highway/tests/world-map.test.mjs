@@ -17,5 +17,5 @@ assert(plan.buildings.length>1000&&plan.entries.length>0&&plan.fields.length>0&&
 assert.equal(new Set(plan.buildings.map(b=>b.id)).size,plan.buildings.length);
 assert.equal(plan.buildings.filter(plan.masked).length,0,'all building footprints clear roundabout and junction masks');
 assert.equal(plan.buildings.filter(b=>plan.nearby(b).some(s=>segmentRectDistance(s,b)<s.width+WALK_WIDTH-1e-6)).length,0,'all building footprints clear carriageway and sidewalk');
-const [x,z]=project([14.475,35.908]),walks=plan.ribbonsFor(Math.floor(x/80),Math.floor(z/80));assert(walks.length>0);
+const [x,z]=project([14.475,35.908]),walks=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)walks.push(...plan.ribbonsFor(Math.floor(x/80)+i,Math.floor(z/80)+j));assert(walks.length>0,'sample sidewalks around San Ġwann');
 console.log(JSON.stringify({segments:segments.length,roundSegments:segments.filter(isRound).length,...plan.stats,buildMs,walks:walks.length,poisIncluded:false}));

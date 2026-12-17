@@ -20,8 +20,8 @@ const curve=[seg(10,0,0,0,22,{osm_id:2}),seg(11,0,22,6,40,{osm_id:2}),seg(12,6,4
 check(curved.buildings.every(p=>curve.every(s=>segmentRectDistance(s,p)>=s.width+WALK_WIDTH-1e-6)),'curved frontage stays clear');
 const coast=createWorldPlan({segments:road,onLand:(x,z)=>x<9&&z<110});
 check(coast.buildings.length>0&&coast.buildings.every(p=>landRect(p,(x,z)=>x<9&&z<110)),'coast rejection');
-const ring=seg(6,0,0,0,10,{junction:'roundabout'}),app=[seg(3,0,-12,0,-5),seg(4,0,-5,0,0),ring,seg(7,0,10,0,15),seg(8,0,15,0,30)];const round=junctionClearance(app);
-check(Math.abs(APPROACH-8.4)<1e-9,'20 geographic m converts to 8.4 scene units');
+const ring=seg(6,0,0,0,10,{junction:'roundabout'}),app=[seg(3,0,-26,0,-5),seg(4,0,-5,0,0),ring,seg(7,0,10,0,15),seg(8,0,15,0,37)];const round=junctionClearance(app);
+check(Math.abs(APPROACH-20)<1e-9,'20 geographic m equals 20 scene units');
 check(round.entries.length===2,'entry and exit identified');
 for(const e of round.entries)check(Math.abs(round.masks.filter(x=>x.kind==='approach'&&x.entry===e.key).reduce((a,s)=>a+s.len,0)-APPROACH)<1e-6,'clearance continues along short connected road pieces');
 const roundPlan=createWorldPlan({segments:app,onLand:()=>true});check(roundPlan.buildings.every(p=>!roundPlan.masked(p)),'no roundabout building intrusions');

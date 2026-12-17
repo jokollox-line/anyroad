@@ -6,7 +6,7 @@ const run=async html=>{
  new Function(html.split('<script type="module">')[1].split('</script>')[0].replace(/^\s*import[^\n]*\n/m,''));
  const handling=cut('const handling=','// Fictional game locations');
  const clock=cut('function frame(now){','function assetReport()');
- const jump=cut("const pressed=keys.has(' ');","const steps=Math.max(1,Math.ceil(Math.hypot(walkVX");
+ const jump=cut("const pressed=panel.hidden&&keys.has(' ');","const steps=Math.max(1,Math.ceil(Math.hypot(walkVX");
  const harness=new Function('rate','wetness','vehicle','pause',
  "const fixedStep=1/60,maxSteps=5,T={MathUtils:{clamp:(v,a,b)=>Math.max(a,Math.min(b,v))}};"+
  "let last=null,debt=0,lastOriginalMap=-Infinity,previousPose=null,clockMap=null,replay=null,realMap={cars:[],people:[]},speed=0,heading=0,upgrade=0,jumpY=0,jumpV=0,jumpHeld=false,impactCooldown=0,shake=0,onFoot=false,damage=0,yawKick=0,slideX=0,slideZ=0,paused=false,framesRendered=0,qaEnabled=false;"+

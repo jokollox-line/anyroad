@@ -52,23 +52,36 @@ export function parseSpeed(raw){const m=String(raw??'').match(/^\s*(\d{1,3})(?:\
 export function directionSet(s){const tag=String(s.tags?.oneway??'').toLowerCase();if(tag==='-1')return[-1];if(['no','false','0'].includes(tag))return[1,-1];return ['yes','true','1'].includes(tag)||isRound(s)||highway(s)==='motorway'?[1]:[1,-1]}
 export function signPose(s,t,dir){const p=roadPoint(s,t,dir*(s.width+WALK_WIDTH+.35));return{...p,heading:p.heading+(dir===1?Math.PI:0)}}
 function putChunk(map,item){const k=chunkKey(item.x,item.z);if(!map.has(k))map.set(k,[]);map.get(k).push(item)}
-export function createWorldPlan({segments,nodeKey=nodeDefault,onLand,cityAt=()=>({name:'',d:0}),pois=[]}){
+export function createWorldPlan({segments,nodeKey=nodeDefault,onLand,cityAt=()=>({name:'',d:0}),pois=[],sites=[]}){
  const roads=segIndex(segments),clear=junctionClearance(segments,nodeKey),maskGrid=new Grid(),occupied=new Grid(),byChunk=new Map(),buildings=[],signs=[],signGrid=new Grid(),fields=[],poiGrid=new Grid();for(const p of pois)poiGrid.put(p,p.x,p.z,0);const clearPOI=(r,pad=5)=>reserved(r,poiGrid.near(r.x,r.z,rectRadius(r)+pad),pad);
  for(const m of clear.masks)maskGrid.put(m,(m.ax+m.bx)/2,(m.az+m.bz)/2,m.len/2+m.clear);
  const nearby=r=>roads.near(r.x,r.z,rectRadius(r)+3);
  const masked=r=>maskGrid.near(r.x,r.z,rectRadius(r)+3).some(s=>withinMask(r,s,s.clear));
  const available=(r,pad=WALK_WIDTH,checkMask=true)=>!occupied.near(r.x,r.z,rectRadius(r)+1).some(q=>Math.hypot(q.x-r.x,q.z-r.z)<rectRadius(q)+rectRadius(r)+.1&&rectsOverlap(r,q,.08))&&roadClear(r,nearby(r),pad)&&(!checkMask||!masked(r))&&clearPOI(r)&&landRect(r,onLand);
  function accept(r){occupied.put(r,r.x,r.z,rectRadius(r));putChunk(byChunk,r)}
+ // Reserve real envelopes first. Reject conflicts instead of moving a real site.
+ let mapped=0,landmarks=0,props=0;
+ for(const r of sites){
+  if(!available(r))continue;
+  let min=Infinity;
+  for(const s of roads.near(r.x,r.z,40)){
+   const t=clamp(((r.x-s.ax)*(s.bx-s.ax)+(r.z-s.az)*(s.bz-s.az))/(s.len*s.len),0,1);
+   const q=local(r,roadPoint(s,t)),d=Math.hypot(q.x,q.z);
+   if(d<min){min=d;r.side=q.x>0?-1:1}
+  }
+  buildings.push(r);accept(r);
+  if(r.prop)props++;else if(r.asset)landmarks++;else mapped++;
+ }
  // Ordered parcel passes: street frontage first, then occasional rear row.
  const chains=chainsFor(segments,nodeKey).sort((a,b)=>a[0].id-b[0].id),candidates=[];
  for(const chain of chains){const length=chain.reduce((v,s)=>v+s.len,0);if(length<3.2)continue;const count=Math.max(1,Math.round(length/5.7)),step=length/count;
   for(let i=0;i<count;i++){const {s,t}=alongChain(chain,(i+.5)*step),center=roadPoint(s,t),city=cityAt(center.x,center.z),seed=chain[0].id*31+i;if(city.d>670)continue;const rural=city.d>470;for(const side of [-1,1]){if(rural&&hash(seed+side*11)>.34)continue;const depth=3.0+hash(seed+17)*.65,width=Math.min(3.55,step*.5-.045);if(width<1.3)continue;
-    const p=roadPoint(s,t,side*(s.width+WALK_WIDTH+.85+depth));const r={...p,hx:depth,hz:width,id:'b:'+chain[0].id+':'+i+':'+side,kind:'building',side,seed:seed*2+(side===1?1:0),city:city.name,distance:city.d,frontage:step,source:s.id};
+    const p=roadPoint(s,t,side*(s.width+WALK_WIDTH+.85+depth));const r={...p,hx:depth,hz:width,id:'b:'+chain[0].id+':'+i+':'+side,kind:'building',side,seed:seed*2+(side===1?1:0),city:city.name,profile:city.profile,distance:city.d,frontage:step,source:s.id};
     candidates.push(r)
   }}
  }
  for(const r of candidates){if(available(r)){buildings.push(r);accept(r);continue}if(r.distance>470)continue;for(const shrink of [.85,.68]){const q={...r,hz:r.hz*shrink,hx:r.hx*shrink};const shift=world(r,-r.side*(r.hx-q.hx),0);Object.assign(q,shift);q.frontage=r.frontage*shrink;if(available(q)){buildings.push(q);accept(q);break}}}
- for(const r of buildings.slice()){if(r.distance>300||hash(r.seed+53)>.24)continue;const p=world(r,r.side*(2*r.hx+.25),0),q={...r,...p,id:r.id+':rear',frontage:0};if(available(q)){buildings.push(q);accept(q)}}
+ for(const r of buildings.slice()){if(r.height||r.distance>300||hash(r.seed+53)>.24)continue;const p=world(r,r.side*(2*r.hx+.25),0),q={...r,...p,id:r.id+':rear',frontage:0};if(available(q)){buildings.push(q);accept(q)}}
  // Roundabout clearings: low field patches only, no tall sightline obstructions.
  for(const s of clear.masks){if(s.kind!=='approach'&&!isRound(s))continue;const mid=roadPoint(s,.5),seed=s.id*43+Math.round(mid.x*7+mid.z*11);for(const side of [-1,1]){const p=roadPoint(s,.5,side*(s.width+WALK_WIDTH+4.0)),r={...p,hx:1.75,hz:Math.max(1,Math.min(3,s.len*.45)),id:'f:'+s.id+':'+Math.round(mid.x*10)+':'+Math.round(mid.z*10)+':'+side,kind:'field',seed,side};if(available(r,WALK_WIDTH,false)){fields.push(r);accept(r)}}}
  // One post per clear location. Higher-priority junction signs get first choice.
@@ -161,5 +174,5 @@ export function createWorldPlan({segments,nodeKey=nodeDefault,onLand,cityAt=()=>
  // Sidewalk/kerb ribbons are streamed; ownership by interval midpoint.
  const ribbonCache=new Map();function rawRibbons(s){if(ribbonCache.has(s.id))return ribbonCache.get(s.id);const out=[];if(grade(s)||major(s)||['track','path','footway','cycleway','steps'].includes(highway(s)))return out;{const n=Math.max(1,Math.ceil(s.len/1.25));for(let i=0;i<n;i++){const t=(i+.5)/n;for(const side of [-1,1]){const p=roadPoint(s,t,side*(s.width+1.07));const r={...p,hx:.91,hz:s.len/n*.5,id:'w:'+s.id+':'+i+':'+side,kind:'walk',side};if(!landRect(r,onLand)||!roadClear(r,nearby(r),.025,s)||!clearPOI(r,2))continue;const edge=roadPoint(s,t,side*(s.width+.075)),kerb={...edge,hx:.07,hz:r.hz};if(!roadClear(kerb,nearby(kerb),.005,s)||!landRect(kerb,onLand))continue;out.push({...r,kerb,segment:s.id})}}}ribbonCache.set(s.id,out);return out}
  function ribbonsFor(cx,cz){const key=cx+','+cz,x=cx*CHUNK+CHUNK/2,z=cz*CHUNK+CHUNK/2,grid=new Grid(8),all=[];for(const s of roads.near(x,z,CHUNK)){for(const r of rawRibbons(s)){if(Math.abs(r.x-x)>CHUNK/2+6||Math.abs(r.z-z)>CHUNK/2+6)continue;all.push(r);grid.put(r,r.x,r.z,rectRadius(r)+2)}}return all.filter(r=>chunkKey(r.x,r.z)===key&&!grid.near(r.x,r.z,rectRadius(r)+2).some(q=>q.segment<r.segment&&(rectsOverlap(r,q)||rectsOverlap(r,q.kerb)||rectsOverlap(r.kerb,q)||rectsOverlap(r.kerb,q.kerb))))}
- return{byChunk,buildings,fields,signs,entries:clear.entries,masks:clear.masks,ribbonsFor,nearby,masked,stats:{eligibleFrontage:candidates.reduce((v,p)=>v+p.frontage,0),acceptedFrontage:buildings.reduce((v,p)=>v+p.frontage,0),buildings:buildings.length,fields:fields.length,signs:signs.length,roundaboutApproaches:clear.entries.length}}
+ return{byChunk,buildings,fields,signs,entries:clear.entries,masks:clear.masks,ribbonsFor,nearby,masked,stats:{mapped,landmarks,props,eligibleFrontage:candidates.reduce((v,p)=>v+p.frontage,0),acceptedFrontage:buildings.reduce((v,p)=>v+p.frontage,0),buildings:buildings.length,fields:fields.length,signs:signs.length,roundaboutApproaches:clear.entries.length}}
 }

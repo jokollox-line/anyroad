@@ -19,7 +19,7 @@ try {
    const state=await page.evaluate(()=>window.__maltaQA());const env=await page.evaluate(()=>({ua:navigator.userAgent,deviceMemory:navigator.deviceMemory,cores:navigator.hardwareConcurrency,viewport:[innerWidth,innerHeight],dpr:devicePixelRatio}));
    await page.screenshot({path:dir+'/'+preset+'.png'});
    rows.push({preset,expectedGraphics:index,environment:env,...state});console.log(preset,JSON.stringify({fps:state.frameSummary,draws:state.draws,triangles:state.triangles,assetUsage:state.assets.usage}));
-   if(state.graphics!==index||state.assets.available!==316||!state.assets.usage.categories.vehicles||!state.assets.usage.categories.buildings)errors.push({preset,error:'Expected preset or visible asset geometry missing'});
+   if(state.graphics!==index||state.assets.available!==367||!state.assets.usage.categories.vehicles||!state.assets.usage.categories.buildings)errors.push({preset,error:'Expected preset or visible asset geometry missing'});
    if(preset==='low'){for(let i=0;i<3;i++){await page.evaluate(()=>document.getElementById('osmAuto').click());await page.waitForFunction(()=>window.__maltaQA?.().world==='geo'&&document.getElementById('osmStatus').textContent.includes('road ways loaded'),null,{timeout:120000,polling:500});await page.waitForTimeout(5000);const q=await page.evaluate(()=>window.__maltaQA());reloads.push({iteration:i+1,geometries:q.geometries,textures:q.textures,chunkCount:q.chunkCount,loaded:q.assets.loaded,visible:q.assets.usage})}}
   }catch(e){errors.push({preset,error:e.message});await page.screenshot({path:dir+'/'+preset+'-failure.png'}).catch(()=>{})}finally{await page.close()}
  }

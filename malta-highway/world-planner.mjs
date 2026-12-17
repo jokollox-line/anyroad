@@ -1,5 +1,7 @@
 // Deterministic geographic scenery planning. Scene units, not geographic metres.
-export const GEO_SCALE=.42, APPROACH_METRES=20, APPROACH=APPROACH_METRES*GEO_SCALE, CHUNK=80, WALK_WIDTH=2.05;
+import {GEO_SCALE} from './world-metrics.mjs';
+export {GEO_SCALE};
+export const APPROACH_METRES=20, APPROACH=APPROACH_METRES*GEO_SCALE, CHUNK=80, WALK_WIDTH=2.05;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const hash=n=>((Math.sin(n*127.1+311.7)*43758.5453)%1+1)%1;
 export const chunkKey=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
@@ -61,8 +63,8 @@ export function createWorldPlan({segments,nodeKey=nodeDefault,onLand,cityAt=()=>
  function accept(r){occupied.put(r,r.x,r.z,rectRadius(r));putChunk(byChunk,r)}
  // Ordered parcel passes: street frontage first, then occasional rear row.
  const chains=chainsFor(segments,nodeKey).sort((a,b)=>a[0].id-b[0].id),candidates=[];
- for(const chain of chains){const length=chain.reduce((v,s)=>v+s.len,0);if(length<3.2)continue;const count=Math.max(1,Math.round(length/5.7)),step=length/count;
-  for(let i=0;i<count;i++){const {s,t}=alongChain(chain,(i+.5)*step),center=roadPoint(s,t),city=cityAt(center.x,center.z),seed=chain[0].id*31+i;if(city.d>670)continue;const rural=city.d>470;for(const side of [-1,1]){if(rural&&hash(seed+side*11)>.34)continue;const depth=3.0+hash(seed+17)*.65,width=Math.min(3.55,step*.5-.045);if(width<1.3)continue;
+ for(const chain of chains){const length=chain.reduce((v,s)=>v+s.len,0);if(length<3.2)continue;const count=Math.max(1,Math.round(length/7.2)),step=length/count;
+  for(let i=0;i<count;i++){const {s,t}=alongChain(chain,(i+.5)*step),center=roadPoint(s,t),city=cityAt(center.x,center.z),seed=chain[0].id*31+i;if(city.d>670)continue;const rural=city.d>470;for(const side of [-1,1]){if(rural&&hash(seed+side*11)>.34)continue;const depth=4.2+hash(seed+17)*1.5,width=Math.min(4.4,step*.5-.045);if(width<1.3)continue;
     const p=roadPoint(s,t,side*(s.width+WALK_WIDTH+.85+depth));const r={...p,hx:depth,hz:width,id:'b:'+chain[0].id+':'+i+':'+side,kind:'building',side,seed:seed*2+(side===1?1:0),city:city.name,distance:city.d,frontage:step,source:s.id};
     candidates.push(r)
   }}

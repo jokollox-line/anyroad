@@ -51,6 +51,11 @@ export function renderPlannedChunk(T,g,plan,cx,cz,{assetLibrary,box,ball,styleFo
    const lead=people.at(-1);
    resident(T,g,r,seed,key,people,box,ball,addFace,true);
    lead.partner=people.at(-1);lead.partner.partner=lead;
+   for(const n of [lead,lead.partner]){
+     const shift=n.companion?.38:-.38;
+     n.person.position.x+=Math.cos(r.heading)*shift;
+     n.person.position.z-=Math.sin(r.heading)*shift;
+   }
  }
  }}
 }

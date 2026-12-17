@@ -22,7 +22,7 @@ export function cityBus(T,box,wheelAssembly,seed){
  return car;
 }
 export function stopSite(s){
- return s.len>26&&s.width>=3.55&&(s.tags.cityGrid||s.id%4===0)&&s.tags.tunnel!=='yes'&&
+ return s.len>26&&s.width>=3.55&&(s.tags.cityGrid?s.id%5===0:s.id%4===0)&&s.tags.tunnel!=='yes'&&
    !/motorway|trunk/.test(s.tags.highway)&&s.tags.junction!=='roundabout';
 }
 export function stopPole(T,g,r,box){

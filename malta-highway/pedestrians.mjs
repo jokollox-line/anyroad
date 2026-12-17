@@ -29,21 +29,30 @@ export function resident(T,g,r,seed,key,people,box,ball,addFace,companion=false)
  person.rotation.y=r.heading;g.add(person);
  people.push({person,walk:r,offset,dir:1,key,seed:id,phase:id%6,limbs,torso,head,companion});
 }
-export function stroll(n,dt,time,viewer){
- const r=n.walk,limit=Math.max(.01,r.hz-.32),o=n.person;
+export function stroll(n,dt,time,viewer,blocked=()=>false){
+ const r=n.walk,limit=Math.max(.01,r.hz-.43),o=n.person;
  const greeting=time<(n.greetUntil||0);
  const wait=greeting||time<(n.wait||0)||time<(n.partner?.greetUntil||0);
- const pace=wait?0:Math.min(1,Math.max(.14,(limit-Math.abs(n.offset))*2));
- n.phase+=dt*5.1*pace;
- n.offset+=n.dir*dt*.94*pace;
- if(Math.abs(n.offset)>=limit){
-   n.offset=n.dir*limit;n.dir*=-1;n.wait=time+.65;
+ const side=n.partner?(n.companion?1:-1)*Math.min(.38,r.hx*.48):0;
+ const fx=Math.sin(r.heading),fz=Math.cos(r.heading);
+ const target=greeting?Math.atan2(viewer.x-o.position.x,viewer.z-o.position.z):r.heading+(n.dir<0?Math.PI:0);
+ const diff=target-o.rotation.y;
+ const turn=Math.atan2(Math.sin(diff),Math.cos(diff));
+ o.rotation.y+=turn*(1-Math.exp(-7*dt));
+ const moving=!wait&&Math.abs(turn)<.45;
+ const goal=moving?Math.min(1,Math.max(.24,(limit-Math.abs(n.offset))*2.4)):0;
+ n.pace=(n.pace||0)+(goal-(n.pace||0))*(1-Math.exp(-10*dt));
+ const next=Math.max(-limit,Math.min(limit,n.offset+(moving?n.dir*dt*.94*n.pace:0)));
+ const x=r.x+fx*next+fz*side,z=r.z+fz*next-fx*side;
+ if(moving&&blocked(x,z)){
+   n.pace=0;n.dir*=-1;n.wait=time+.7;
+ }else if(moving){
+   n.offset=next;
+   if(Math.abs(next)>=limit){n.dir*=-1;n.wait=time+.53}
  }
- const side=n.partner?(n.companion?1:-1)*Math.min(.34,r.hx*.48):0;
- o.position.set(r.x+Math.sin(r.heading)*n.offset+Math.cos(r.heading)*side,.21+.027*Math.abs(Math.sin(n.phase))*pace,r.z+Math.cos(r.heading)*n.offset-Math.sin(r.heading)*side);
- const goal=greeting?Math.atan2(viewer.x-o.position.x,viewer.z-o.position.z):r.heading+(n.dir<0?Math.PI:0);
- const diff=goal-o.rotation.y;
- o.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-7*dt));
+ const pace=n.pace;
+ n.phase+=dt*5.1*pace;
+ o.position.set(r.x+fx*n.offset+fz*side,.21+.027*Math.abs(Math.sin(n.phase))*pace,r.z+fz*n.offset-fx*side);
  n.torso.rotation.y=Math.sin(n.phase)*.075*pace;
  n.head.rotation.y=Math.sin(time*1.3+n.seed)*.21;
  for(const {arm,leg,knee,side} of n.limbs){

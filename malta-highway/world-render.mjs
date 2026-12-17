@@ -1,3 +1,4 @@
+import {resident} from './pedestrians.mjs';
 // Rendering adapter: fitted models and conservative fallback geometry.
 export function renderPlannedChunk(T,g,plan,cx,cz,{assetLibrary,box,ball,styleFor,hash,cityAt,addFace,people}){
  const key=cx+','+cz,blockers=g.userData.blockers;
@@ -26,6 +27,11 @@ export function renderPlannedChunk(T,g,plan,cx,cz,{assetLibrary,box,ball,styleFo
  // Merge adjacent valid intervals before assigning pedestrians, preserving continuous walking.
  const paths=new Map();for(const r of ribbons){const [_,id,i,side]=r.id.split(':'),k=id+':'+side;if(!paths.has(k))paths.set(k,[]);paths.get(k).push({...r,index:Number(i)})}
  for(const path of paths.values()){if(people.length>=35)break;path.sort((a,b)=>a.index-b.index);let run=[];const runs=[];for(const r of path){if(run.length&&r.index!==run.at(-1).index+1){runs.push(run);run=[]}run.push(r)}if(run.length)runs.push(run);for(const line of runs){if(people.length>=35)break;const a=line[0],b=line.at(-1),seed=Number(a.id.split(':')[1])*37+a.index*3+(a.side===1?1:0),hz=(Math.hypot(b.x-a.x,b.z-a.z)+a.hz+b.hz)/2;if(hz<1.6||hash(seed+12)<.94||cityAt(a.x,a.z).d>470)continue;
- const r={...a,x:(a.x+b.x)/2,z:(a.z+b.z)/2,hz};const person=new T.Group();box(person,0,1.1,0,.43,.65,.27,[0x637b8a,0x9b6b56,0x4b6660][seed%3]);addFace(person,1.6,0xc99b77,seed%4);for(const q of [-1,1]){const limb=new T.Group();limb.position.set(q*.12,.72,0);box(limb,0,-.32,0,.17,.64,.2,0x353c43);person.add(limb);limb.userData.leg=q}person.position.set(r.x,.21,r.z);person.rotation.y=r.heading;g.add(person);assetLibrary.attach(person,assetLibrary.role('pedestrian',seed),.63,1.84,.4,'person');people.push({person,walk:r,offset:0,dir:1,key})
+ const r={...a,x:(a.x+b.x)/2,z:(a.z+b.z)/2,hz};resident(T,g,r,seed,key,people,box,ball,addFace);
+ if(hz>3&&seed%3===0&&people.length<35){
+   const lead=people.at(-1);
+   resident(T,g,r,seed,key,people,box,ball,addFace,true);
+   lead.partner=people.at(-1);lead.partner.partner=lead;
+ }
  }}
 }

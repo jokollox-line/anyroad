@@ -10,7 +10,9 @@ export const roadmap=[
  ['11','Phone','Navigation, job messages, contacts and a usable wallet.']
 ];
 export function patchMenu(menu){
- menu('Patch 03 · Vehicles & street life',`
+ menu('Patch 03.1 · Signs & controls',`
+ <p><strong>Controls</strong> · Z and X operate the left and right indicators. Press I to interact. Q and E are reserved.</p>
+ <p><strong>Navigation</strong> · Read blue destination signs at junctions, look for street names on ceramic plaques and watch for speed, one-way, no-entry and roundabout signs.</p>
  <p><strong>Driving</strong> · W or ↑ to drive. Hold S or ↓ to brake, pause and reverse. Watch for R and the reversing lights. Undamaged player vehicles can reach 150 km/h. Reverse is limited to 20 km/h.</p>
  <p><strong>Streets</strong> · Wider lanes, roadside parking, new wheel designs and exhausts. Walkers check for obstacles and turn before setting off again.</p>
  <p><strong>Vehicle models</strong> · Quaternius and Raphael Gonçalves (Rgsdev), CC0 1.0.</p>

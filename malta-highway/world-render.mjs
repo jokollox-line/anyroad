@@ -1,3 +1,4 @@
+import {post,plaque} from './street-signs.mjs';
 import {roof,limestone,landmark} from './city.mjs';
 import {stopPole,stopSite} from './transit.mjs';
 import {indexKerb} from './footprint.mjs';
@@ -6,7 +7,8 @@ import {resident} from './pedestrians.mjs';
 export function renderPlannedChunk(T,g,plan,cx,cz,{assetLibrary,box,ball,styleFor,hash,cityAt,addFace,people}){
  const key=cx+','+cz,blockers=g.userData.blockers;
  function groupAt(r){const o=new T.Group();o.position.set(r.x,0,r.z);o.rotation.y=r.heading;g.add(o);return o}
- function building(r){const o=groupAt(r),style=styleFor(r.city,r.distance),h=3.9+Math.floor(hash(r.seed+13)*3)*2.5,w=r.hx*2,d=r.hz*2,choices=r.distance>470?['villa_01','farmhouse_01']:h>7?['apartment_01','apartment_04','apartment_07']:['townhouse_01','townhouse_03','townhouse_06','townhouse_09'];blockers.push({x:r.x,z:r.z,hx:r.hx,hz:r.hz,heading:r.heading});
+ function building(r){const o=groupAt(r);facade(r,o);plaque(T,o,r)}
+ function facade(r,o){const style=styleFor(r.city,r.distance),h=3.9+Math.floor(hash(r.seed+13)*3)*2.5,w=r.hx*2,d=r.hz*2,choices=r.distance>470?['villa_01','farmhouse_01']:h>7?['apartment_01','apartment_04','apartment_07']:['townhouse_01','townhouse_03','townhouse_06','townhouse_09'];blockers.push({x:r.x,z:r.z,hx:r.hx,hz:r.hz,heading:r.heading});
  if(r.city==='Il-Belt Valletta'){
    const levels=8.1+2.7*(r.seed%3);
    limestone(T,o,r,w,d,levels,box);landmark(T,o,r,levels,box);return;
@@ -22,12 +24,10 @@ export function renderPlannedChunk(T,g,plan,cx,cz,{assetLibrary,box,ball,styleFo
  blockers.push({x:r.x+Math.cos(r.heading)*wallGroup.position.x,z:r.z-Math.sin(r.heading)*wallGroup.position.x,hx:.13,hz:r.hz*.85,heading:r.heading,height:.36});o.add(wallGroup);const wall=assetLibrary.staticModel('rubble_wall',.26,.36,r.hz*1.7);if(wall)wallGroup.add(wall);else{box(wallGroup,0,.16,0,.22,.32,r.hz*1.7,0xb6a17f);assetLibrary.deferredStatic(wallGroup,'rubble_wall',.26,.36,r.hz*1.7)}
  if(hash(r.seed+7)>.45){const plant=assetLibrary.staticModel('prickly_pear_01',.65,.42,.65)||assetLibrary.staticModel('dry_grass',.6,.24,.6);if(plant)o.add(plant);else assetLibrary.request('prickly_pear_01',6)}
  }
- function sign(r){const o=groupAt(r);blockers.push({x:r.x,z:r.z,r:.14});const model=r.type!=='wayfinding'?assetLibrary.staticModel(r.type,.85,2.25,.15):null;if(model){o.add(model);return}
- box(o,0,1.05,0,.075,2.1,.075,0x72787a);const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';
- if(r.type.startsWith('sign_speed_')){x.fillStyle='white';x.strokeStyle='#c42827';x.lineWidth=11;x.beginPath();x.arc(128,64,52,0,Math.PI*2);x.fill();x.stroke();x.fillStyle='#111';x.font='bold 54px sans-serif';x.fillText(r.caption,128,64)}
- else if(r.type==='sign_give_way'||r.type==='sign_roundabout'){const give=r.type==='sign_give_way';x.fillStyle='white';x.strokeStyle='#c42827';x.lineWidth=9;x.beginPath();x.moveTo(128,give?109:10);x.lineTo(188,give?20:108);x.lineTo(68,give?20:108);x.closePath();x.fill();x.stroke();if(!give){x.fillStyle='#222';x.font='bold 45px sans-serif';x.fillText('⟳',128,76)}}
- else{x.fillStyle='#276a88';x.fillRect(4,4,248,120);x.strokeStyle='#f0eee3';x.lineWidth=3;x.strokeRect(7,7,242,114);x.fillStyle='white';const words=r.caption.split(' · ');x.font='bold 19px sans-serif';x.fillText(words[0].slice(0,26),128,words.length>1?46:64,228);if(words[1]){x.font='15px sans-serif';x.fillText(words[1].slice(0,25),128,80,228)}}
- const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const panel=new T.Mesh(new T.PlaneGeometry(1.45,.725),new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide,depthWrite:false}));panel.position.set(0,2.04,.055);panel.userData.ownedSignTexture=tex;o.add(panel);if(/^sign_speed_(20|30|40|50|60|70|80)$/.test(r.type)||['sign_give_way','sign_roundabout'].includes(r.type))assetLibrary.deferredStatic(o,r.type,.85,2.25,.15)
+ function sign(r){
+   const o=groupAt(r);
+   blockers.push({x:r.x,z:r.z,r:.06});
+   post(T,o,r,box);
  }
  for(const r of plan.byChunk.get(key)||[]){if(r.kind==='building')building(r);else if(r.kind==='field')field(r);else if(r.kind==='sign')sign(r);else if(r.kind==='lamp'){const o=groupAt(r),lamp=assetLibrary.staticModel('streetlight_01',.5,4.7,.5);blockers.push({x:r.x,z:r.z,r:.12});if(lamp)o.add(lamp);else{box(o,0,2.35,0,.12,4.7,.12,0x535b5d);box(o,0,4.65,0,.54,.15,.28,0xe6dfc7);assetLibrary.deferredStatic(o,'streetlight_01',.5,4.7,.5)}}}
  const ribbons=plan.ribbonsFor(cx,cz);g.userData.walks=ribbons.length;

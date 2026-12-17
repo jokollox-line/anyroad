@@ -9,8 +9,9 @@ export function renderSize(width,height,limit=2073600){const ratio=Math.min(1,Ma
 export function makeSurfaceStyler(){
  const uniforms={mhDetail:{value:1},mhWet:{value:0},mhEnabled:{value:1}},styled=new WeakSet();
  function style(mat,kind){if(!mat?.isMeshStandardMaterial||styled.has(mat))return mat;styled.add(mat);
- const previous=mat.onBeforeCompile,priorKey=mat.customProgramCacheKey?.bind(mat);const key='malta-cinematic-v1:'+kind,road=kind==='road';
+ const previous=mat.onBeforeCompile,priorKey=mat.customProgramCacheKey?.bind(mat);const key='malta-cinematic-v1:'+kind,road=kind==='road',vehicle=kind==='vehicle';
  mat.onBeforeCompile=function(shader,renderer){previous?.call(this,shader,renderer);Object.assign(shader.uniforms,uniforms);
+ if(vehicle){shader.fragmentShader='uniform float mhEnabled;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat mhGlass=smoothstep(.02,.15,diffuseColor.b-diffuseColor.r)*(1.-smoothstep(.15,.55,length(diffuseColor.rgb)));float mhPaint=smoothstep(.12,.48,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));roughnessFactor=mix(roughnessFactor,mix(.78,.32,max(mhPaint,mhGlass)),mhEnabled);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.04+.18*mhPaint,mhEnabled);');return;}
  shader.vertexShader='varying vec3 mhWorld;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
  vec4 mhP=vec4(transformed,1.);
  #ifdef USE_INSTANCING
@@ -64,8 +65,8 @@ export function createCinematic(T,renderer,scene,ambient,styler){
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),material);quad.frustumCulled=false;postScene.add(quad);const size=new T.Vector2();
  const canPost=renderer.capabilities.isWebGL2&&renderer.extensions.has('EXT_color_buffer_float');
  function setEnabled(v){enabled=!!v;if(!enabled){target?.dispose();target=null;postUsed=false;scene.environment=oldEnv;scene.environmentIntensity=oldEnvIntensity;ambient.intensity=oldAmbient;ambient.color.copy(oldAmbientColor);renderer.toneMapping=oldTone;renderer.toneMappingExposure=oldExposure;beam.intensity=0;lamps.forEach(l=>l.intensity=0);contact.visible=false}}
- function update(hour,wet,level,light,sun,road){quality=level;state=atmosphere(hour,wet,level);styler.update(state,enabled);if(!enabled){road.roughness=1-.57*wet;return}
- renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=state.exposure;ambient.intensity=state.ambient;ambient.color.copy(tintNight).lerp(tintDay,state.day);sun.color.copy(light.sun).lerp(warm,state.warm*.38).lerp(cool,state.wet*.2);sun.intensity=light.intensity*(1+.14*state.warm);scene.fog.near=state.fogNear;scene.fog.far=Math.max(scene.fog.near+20,Math.min(state.fogFar,level===0?340:level===1?420:550));road.roughness=state.roadRoughness;road.envMapIntensity=state.roadReflectivity;
+ function update(hour,wet,level,light,sun,road,geoRoad){quality=level;state=atmosphere(hour,wet,level);styler.update(state,enabled);if(!enabled){road.roughness=1-.57*wet;road.envMapIntensity=1;if(geoRoad){geoRoad.roughness=.9;geoRoad.envMapIntensity=1}return}
+ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=state.exposure;ambient.intensity=state.ambient;ambient.color.copy(tintNight).lerp(tintDay,state.day);sun.color.copy(light.sun).lerp(warm,state.warm*.38).lerp(cool,state.wet*.2);sun.intensity=light.intensity*(1+.14*state.warm);scene.fog.near=state.fogNear;scene.fog.far=Math.max(scene.fog.near+20,Math.min(state.fogFar,level===0?340:level===1?420:550));road.roughness=state.roadRoughness;road.envMapIntensity=state.roadReflectivity;if(geoRoad){geoRoad.roughness=state.roadRoughness;geoRoad.envMapIntensity=state.roadReflectivity;}
  if(level>0&&!env&&!warning)try{env=makeEnvironment(T,renderer)}catch(e){warning='Environment probe unavailable: '+e.message}
  scene.environment=level>0?env?.texture||oldEnv:oldEnv;scene.environmentIntensity=state.environment;
  }

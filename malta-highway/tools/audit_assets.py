@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]/"assets"
 def audit(root=ROOT):
     files=[p for p in root.rglob("*") if p.is_file()]
     registry=json.loads((root/"config/assets.json").read_text(encoding="utf-8"))["assets"]
-    if len(files)!=465 or len(registry)!=316 or len({a["id"] for a in registry})!=316:
+    if len(files)!=516 or len(registry)!=367 or len({a["id"] for a in registry})!=367:
         raise ValueError("Unexpected package count or duplicate IDs")
     expected={root/a["path"] for a in registry}
     if expected!={p for p in files if p.suffix==".glb"}:raise ValueError("GLB registry mismatch")

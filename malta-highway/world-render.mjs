@@ -1,3 +1,4 @@
+import {architecture} from './reconstruction.mjs';
 import {post,plaque} from './street-signs.mjs';
 import {roof,limestone,landmark} from './city.mjs';
 import {stopPole,stopSite} from './transit.mjs';
@@ -9,6 +10,17 @@ export function renderPlannedChunk(T,g,plan,cx,cz,{assetLibrary,box,ball,styleFo
  function groupAt(r){const o=new T.Group();o.position.set(r.x,0,r.z);o.rotation.y=r.heading;g.add(o);return o}
  function building(r){const o=groupAt(r);facade(r,o);plaque(T,o,r)}
  function facade(r,o){const style=styleFor(r.city,r.distance),h=3.9+Math.floor(hash(r.seed+13)*3)*2.5,w=r.hx*2,d=r.hz*2,choices=r.distance>470?['villa_01','farmhouse_01']:h>7?['apartment_01','apartment_04','apartment_07']:['townhouse_01','townhouse_03','townhouse_06','townhouse_09'];blockers.push({x:r.x,z:r.z,hx:r.hx,hz:r.hz,heading:r.heading});
+ const design=architecture(r);
+ if(design&&!r.landmark){
+   const angle=-r.side*Math.PI/2;
+   const model=assetLibrary.staticModel(design.id,w,design.height,d,angle);
+   if(model)o.add(model);
+   else{
+     box(o,0,design.height/2,0,w,design.height,d,style.palette[0]);
+     assetLibrary.deferredStatic(o,design.id,w,design.height,d,angle);
+   }
+   return;
+ }
  if(r.city==='Il-Belt Valletta'){
    const levels=8.1+2.7*(r.seed%3);
    limestone(T,o,r,w,d,levels,box);landmark(T,o,r,levels,box);return;
@@ -21,7 +33,7 @@ export function renderPlannedChunk(T,g,plan,cx,cz,{assetLibrary,box,ball,styleFo
  }
  function field(r){const o=groupAt(r),id=['field_01','field_02','field_03'][Math.floor(hash(r.seed)*3)],patch=new T.Group();o.add(patch);const model=assetLibrary.staticModel(id,r.hx*2,.18,r.hz*2);if(model)patch.add(model);else{box(patch,0,.035,0,r.hx*2,.07,r.hz*2,0x9c9963);for(let z=-r.hz+.25;z<r.hz-.1;z+=.55)box(patch,0,.09,z,r.hx*1.7,.05,.13,0x777e47);assetLibrary.deferredStatic(patch,id,r.hx*2,.18,r.hz*2)}
  const wallGroup=new T.Group();wallGroup.position.x=r.side*(r.hx-.2);
- blockers.push({x:r.x+Math.cos(r.heading)*wallGroup.position.x,z:r.z-Math.sin(r.heading)*wallGroup.position.x,hx:.13,hz:r.hz*.85,heading:r.heading,height:.36});o.add(wallGroup);const wall=assetLibrary.staticModel('rubble_wall',.26,.36,r.hz*1.7);if(wall)wallGroup.add(wall);else{box(wallGroup,0,.16,0,.22,.32,r.hz*1.7,0xb6a17f);assetLibrary.deferredStatic(wallGroup,'rubble_wall',.26,.36,r.hz*1.7)}
+ blockers.push({x:r.x+Math.cos(r.heading)*wallGroup.position.x,z:r.z-Math.sin(r.heading)*wallGroup.position.x,hx:.13,hz:r.hz*.85,heading:r.heading,height:.36});o.add(wallGroup);const wall=assetLibrary.staticModel('mt_rubble',.26,.36,r.hz*1.7);if(wall)wallGroup.add(wall);else{box(wallGroup,0,.16,0,.22,.32,r.hz*1.7,0xb6a17f);assetLibrary.deferredStatic(wallGroup,'mt_rubble',.26,.36,r.hz*1.7)}
  if(hash(r.seed+7)>.45){const plant=assetLibrary.staticModel('prickly_pear_01',.65,.42,.65)||assetLibrary.staticModel('dry_grass',.6,.24,.6);if(plant)o.add(plant);else assetLibrary.request('prickly_pear_01',6)}
  }
  function sign(r){

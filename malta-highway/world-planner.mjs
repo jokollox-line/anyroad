@@ -1,4 +1,4 @@
-// Deterministic geographic scenery planning. Scene units, not geographic metres.
+// Deterministic geographic scenery planning. Scene units equal geographic metres in scale v2.
 import {GEO_SCALE} from './world-metrics.mjs';
 export {GEO_SCALE};
 export const APPROACH_METRES=20, APPROACH=APPROACH_METRES*GEO_SCALE, CHUNK=80, WALK_WIDTH=2.05;

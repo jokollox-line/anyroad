@@ -11,7 +11,7 @@ export function roadProfile(tags={}){
  const round=['roundabout','circular'].includes(tags.junction),oneway=!['no','false','0'].includes(String(tags.oneway))&&(yes(tags.oneway)||round||highway==='motorway');
  const lanes=clamp(parseInt(tags.lanes)|| (round?1:major?(oneway?2:4):oneway||minor?1:2),1,6);
  const numeric=/^\s*\d+(?:\.\d+)?\s*(?:m)?\s*$/.test(String(tags.width??''))?parseFloat(tags.width):0;
- const laneWidth=major?3.65:arterial?3.4:minor?3:3.1,shoulder=major?.7:arterial?.45:.25;
+ const laneWidth=major?3.75:arterial?3.65:minor?3:3.5,shoulder=major?.85:arterial?.75:.6;
  const defaultWidth=Math.max(minor?3.4:oneway?3.6:5.8,lanes*laneWidth+shoulder*2);
  // Tagged narrow historic/service roads remain narrow; arterial untagged widths allow passing.
  const total=numeric?clamp(numeric,2.4,32):defaultWidth;

@@ -31,6 +31,11 @@ jobs:
           node malta-highway/tests/world-planner.test.mjs
           node malta-highway/tests/world-map.test.mjs
           node malta-highway/tests/visual-immersion.test.mjs
+          node malta-highway/tests/real-world-phase1.test.mjs
+          node malta-highway/tests/carlos-development.test.mjs
+          node malta-highway/tests/coast-city.test.mjs
+          node malta-highway/tests/street-life.test.mjs
+          node malta-highway/tests/signs-controls.test.mjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 12

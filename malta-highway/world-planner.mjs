@@ -71,11 +71,91 @@ export function createWorldPlan({segments,nodeKey=nodeDefault,onLand,cityAt=()=>
  for(const r of buildings.slice()){if(r.distance>300||hash(r.seed+53)>.24)continue;const p=world(r,r.side*(2*r.hx+.25),0),q={...r,...p,id:r.id+':rear',frontage:0};if(available(q)){buildings.push(q);accept(q)}}
  // Roundabout clearings: low field patches only, no tall sightline obstructions.
  for(const s of clear.masks){if(s.kind!=='approach'&&!isRound(s))continue;const mid=roadPoint(s,.5),seed=s.id*43+Math.round(mid.x*7+mid.z*11);for(const side of [-1,1]){const p=roadPoint(s,.5,side*(s.width+WALK_WIDTH+4.0)),r={...p,hx:1.75,hz:Math.max(1,Math.min(3,s.len*.45)),id:'f:'+s.id+':'+Math.round(mid.x*10)+':'+Math.round(mid.z*10)+':'+side,kind:'field',seed,side};if(available(r,WALK_WIDTH,false)){fields.push(r);accept(r)}}}
- // Deduplicate at global scope, only at the shoulder outside the walking envelope.
- function sign(s,t,dir,type,caption=''){const p=signPose(s,t,dir),r={...p,hx:.14,hz:.14,id:'s:'+s.id+':'+dir+':'+type,kind:'sign',type,caption,dir};if(!roadClear(r,nearby(r),WALK_WIDTH+.06)||!clearPOI(r,2)||!landRect(r,onLand)||occupied.near(r.x,r.z,2).some(q=>rectsOverlap(r,q,.12))||signGrid.near(r.x,r.z,7).some(q=>Math.hypot(q.x-r.x,q.z-r.z)<6))return;signs.push(r);signGrid.put(r,r.x,r.z,1);accept(r)}
- for(const e of clear.entries){const link=clear.nodes.get(e.key)?.find(a=>a.s.id===e.segment&&a.e===e.end);if(!link)continue;const s=link.s,dir=e.end?1:-1;if(!directionSet(s).includes(dir))continue;const t=e.end?1-Math.min(.8,2.2/s.len):Math.min(.8,2.2/s.len);sign(s,t,dir,'sign_give_way','Game advisory');if(s.len>=APPROACH+3)sign(s,e.end?1-APPROACH/s.len:APPROACH/s.len,dir,'sign_roundabout','Game advisory')}
+ // One post per clear location. Higher-priority junction signs get first choice.
+ function sign(s,t,dir,type,caption='',arrow='straight'){
+   const p=signPose(s,t,dir);
+   const r={...p,hx:.14,hz:.14,id:'s:'+s.id+':'+dir+':'+type,source:s.id,kind:'sign',type,caption,arrow,dir};
+   if(!roadClear(r,nearby(r),WALK_WIDTH+.06)||!clearPOI(r,2)||!landRect(r,onLand)||
+     occupied.near(r.x,r.z,2).some(q=>rectsOverlap(r,q,.12))||
+     signGrid.near(r.x,r.z,7).some(q=>Math.hypot(q.x-r.x,q.z-r.z)<6))return false;
+   signs.push(r);signGrid.put(r,r.x,r.z,1);accept(r);return true;
+ }
+ // Trace short road pieces back from an entry without crossing a different junction.
+ function upstream(s,dir,distance,type,caption='',arrow='straight'){
+   const visited=new Set();
+   while(s&&!visited.has(s.id)&&!isRound(s)&&directionSet(s).includes(dir)){
+     visited.add(s.id);
+     if(distance<=s.len){
+       const t=dir===1?1-distance/s.len:distance/s.len;
+       if(sign(s,t,dir,type,caption,arrow))return true;
+       distance+=1.8;
+       if(distance<=s.len&&sign(s,dir===1?1-distance/s.len:distance/s.len,dir,type,caption,arrow))return true;
+     }
+     distance=Math.max(1,distance-s.len);
+     const links=clear.nodes.get(nodeKey(s,dir<0));
+     if(links?.length!==2)break;
+     const other=links.find(item=>item.s!==s);
+     if(!other)break;
+     s=other.s;dir=other.e?1:-1;
+   }
+   return false;
+ }
+ for(const e of clear.entries){
+   const link=clear.nodes.get(e.key)?.find(a=>a.s.id===e.segment&&a.e===e.end);
+   if(!link)continue;
+   const dir=e.end?1:-1;
+   const edge=Math.max(...clear.nodes.get(e.key).filter(a=>isRound(a.s)).map(a=>a.s.width));
+   const setback=edge+WALK_WIDTH+.7;
+   upstream(link.s,dir,setback,'sign_give_way');
+   upstream(link.s,dir,setback+APPROACH,'sign_roundabout');
+ }
+ // Target the real outgoing road and use its signed destinations, never a nearby town guess.
+ for(const links of clear.nodes.values()){
+   if(links.length<3||links.some(a=>isRound(a.s)))continue;
+   for(const incoming of links){
+     const s=incoming.s,dir=incoming.e?1:-1;
+     if(!directionSet(s).includes(dir))continue;
+     for(const exit of links){
+       const out=exit.s,d=exit.e?-1:1;
+       if(out===s||!directionSet(out).includes(d))continue;
+       const raw=d===1?(out.tags?.['destination:forward']??out.tags?.destination):out.tags?.['destination:backward'];
+       if(!raw)continue;
+       const caption=String(raw).split(';').map(v=>v.trim()).filter(Boolean).slice(0,3).join(';');
+       const angle=Math.atan2(d*(out.bx-out.ax),d*(out.bz-out.az))-Math.atan2(dir*(s.bx-s.ax),dir*(s.bz-s.az));
+       const delta=Math.atan2(Math.sin(angle),Math.cos(angle));
+       if(!caption||Math.abs(delta)>2.48)continue;
+       const arrow=Math.abs(delta)<.42?'straight':delta>0?'left':'right';
+       if(upstream(s,dir,13,'destination',caption,arrow))break;
+     }
+   }
+ }
  const waySigns=new Set(),lampGrid=new Grid();
- for(const s of segments){if(grade(s)||isRound(s)||s.len<6)continue;const way=s.tags?.osm_id??s.id;for(const dir of directionSet(s)){const k=way+':'+dir;if(waySigns.has(k))continue;const limit=parseSpeed(s.tags?.maxspeed);if(limit!==null){sign(s,.5,dir,'sign_speed_'+limit,String(limit));waySigns.add(k)}else if(directionSet(s).length===1){sign(s,.5,dir,'wayfinding','ONE WAY ↑');waySigns.add(k)}else if(s.tags?.name&&hash(s.id+7)>.83){sign(s,.5,dir,'wayfinding',String(s.tags.name).slice(0,55)+' · '+cityAt((s.ax+s.bx)/2,(s.az+s.bz)/2).name);waySigns.add(k)}}}
+ for(const s of segments){
+   if(grade(s)||isRound(s))continue;
+   const dirs=directionSet(s),way=s.tags?.osm_id??s.id;
+   for(const dir of dirs){
+     if(dirs.length===1&&!s.tags?.['oneway:conditional']){
+       const endLinks=clear.nodes.get(nodeKey(s,dir>0))||[];
+       const startLinks=clear.nodes.get(nodeKey(s,dir<0))||[];
+       const dist=Math.min(.72,Math.max(7,s.width+3)/s.len);
+       if(s.len>=5&&endLinks.length>=3&&!endLinks.some(l=>isRound(l.s)))
+         sign(s,dir===1?1-dist:dist,-dir,'no_entry');
+       if(s.len>=6&&startLinks.length>=3&&!startLinks.some(l=>isRound(l.s)))
+         sign(s,dir===1?dist:1-dist,dir,'one_way');
+     }
+     const limit=parseSpeed(s.tags?.maxspeed),k=way+':'+dir+':'+limit;
+     if(s.len>=6&&limit!==null&&!waySigns.has(k)&&sign(s,.5,dir,'sign_speed_'+limit,String(limit)))waySigns.add(k);
+   }
+ }
+ // The plaque belongs to the actual frontage, not a fictional direction board.
+ const roadsById=new Map(segments.map(s=>[s.id,s])),plaques=new Grid(24);
+ for(const b of buildings){
+   if(!b.frontage||b.hz<1.6)continue;
+   const road=roadsById.get(b.source),name=road?.tags?.['name:mt']||road?.tags?.name;
+   if(!name||road.tags.cityGrid||!eligible(road))continue;
+   if(plaques.near(b.x,b.z,42).some(p=>p.name===name&&Math.hypot(p.x-b.x,p.z-b.z)<42))continue;
+   b.plaque=String(name).trim();plaques.put({x:b.x,z:b.z,name},b.x,b.z,1);
+ }
  // Lamps share the same shoulder and occupancy tests; never inside junction sightline masks.
  for(const s of segments){if(!eligible(s)||s.len<6)continue;const city=cityAt((s.ax+s.bx)/2,(s.az+s.bz)/2);if(city.d>420)continue;for(const dir of directionSet(s)){const pose=signPose(s,.5,dir),r={...pose,hx:.12,hz:.12,id:'lamp:'+s.id+':'+dir,kind:'lamp'};if(lampGrid.near(r.x,r.z,18).some(q=>Math.hypot(q.x-r.x,q.z-r.z)<18)||signGrid.near(r.x,r.z,4).some(q=>Math.hypot(q.x-r.x,q.z-r.z)<4)||!available(r,WALK_WIDTH+.06))continue;lampGrid.put(r,r.x,r.z,1);accept(r)}}
  // Sidewalk/kerb ribbons are streamed; ownership by interval midpoint.

@@ -37,3 +37,20 @@ export function streamCandidates(cx,cz,x,z,vx,vz,quality,loaded){
  if(Math.hypot(vx,vz)>5){const ax=Math.floor((x+vx*2)/80),az=Math.floor((z+vz*2)/80);for(let a=ax-1;a<=ax+1;a++)for(let b=az-1;b<=az+1;b++)if(Math.abs(a-cx)<=2&&Math.abs(b-cz)<=2)add(a,b)}
  const fx=x+vx*1.5,fz=z+vz*1.5;out.sort((a,b)=>(a[0]*80+40-fx)**2+(a[1]*80+40-fz)**2-((b[0]*80+40-fx)**2+(b[1]*80+40-fz)**2));return out;
 }
+
+// Long frames must not be discarded forever: distinguish a one-off stall from sustained overload.
+export function createQualityGovernor(){
+ let mean=16.7,samples=0,start=null,slow=0,fast=0,stalls=0;
+ function reset(){mean=16.7;samples=slow=fast=stalls=0;start=null}
+ function observe(now,ms,level,automatic,active=true){
+  if(!active||!Number.isFinite(ms)||ms<=0){reset();return null}
+  if(ms>250){stalls++;mean=Math.min(ms,1000);samples=0;start=now;slow=fast=0;if(stalls>=3){stalls=0;return {fps:Math.round(1000/mean),level:automatic?Math.max(0,level-1):level}}return null}
+  stalls=0;mean+=(ms-mean)*.08;samples++;if(start===null)start=now;
+  if(now-start<1500||samples<8)return null;start=now;samples=0;const fps=Math.round(1000/mean);if(!automatic)return {fps,level};
+  slow=fps<38?slow+1:0;fast=fps>=57?fast+1:0;
+  if(slow>=2&&level>0){slow=fast=0;return {fps,level:level-1}}
+  if(fast>=6&&level<3){slow=fast=0;return {fps,level:level+1}}
+  return {fps,level}
+ }
+ return {observe,reset};
+}

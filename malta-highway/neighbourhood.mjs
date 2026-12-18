@@ -22,7 +22,7 @@ export function assignSites(m,segmentT,point,allowed){
  function place(q,size=0){
   const ranked=candidates.filter(({b})=>b.city===q.city&&!b.site).map(c=>({...c,score:c.b.distance+(5.55-c.s.width)*175-Math.min(3,c.b.hz)*25+(size===3&&c.b.hz<2.6?500:0)})).sort((a,b)=>a.score-b.score);
   for(const {b,s,t,bay,door} of ranked){
-   if([...m.pois.values()].some(p=>p!==q&&distance(p,bay)<16))continue;
+   if([...m.pois.values()].some(p=>p!==q&&distance(p,bay)<(p.type==="pickup"?65:16)))continue;
    if(anchor&&!m.router(anchor,{s,t}))continue;
    Object.assign(q,bay,{s,t,door,side:b.side});
    b.site=q;m.pois.set(q.id,q);return true;
@@ -32,7 +32,7 @@ export function assignSites(m,segmentT,point,allowed){
  for(const [i,[city,name,theme,color,items,size]] of shops.entries())
   place({id:'shop:'+i,city,name,theme,color,items,size,type:size?'nursery':'charity'},size);
  for(const q of [...m.pois.values()])if(q.type==='client'){
-  q.client=names[parseInt(q.id)]||'Alex';q.name=q.client+' · '+q.city;
+  q.client=(names[parseInt(q.id)]||'Alex')+' '+['Borg','Galea','Zammit','Camilleri','Calleja','Vella','Grech','Farrugia','Agius','Muscat','Mifsud','Debono','Pace','Gatt','Caruana'][parseInt(q.id)];q.name=q.client+' · '+q.city;
   if(!place(q))m.pois.delete(q.id);
  }
 }
@@ -73,6 +73,11 @@ export function premises(T,g,b,box,ball){
    block(f,4.35,0,.15,2.12,1.26,pane);
    block(f+n*.46,3.26,0,1.02,.16,2.55,0xf2e5cb);
    block(f+n*.92,4.35,0,.08,.08,2.52,color);
+   for(const side of [-1,1]){
+    for(const y of [3.58,4.35])block(f+n*.46,y,side*1.21,.96,.065,.065,color);
+    for(let j=1;j<=6;j++)block(f+n*j*.14,3.84,side*1.21,.04,1,.04,color)
+   }
+   if(b.seed%3===0){block(f+n*.43,3.5,.87,.38,.32,.4,0xb75f42);ball(g,f+n*.43,3.88,.87,.28,0x52784a)}
    for(let i=-5;i<=5;i++)block(f+n*.92,3.84,i*.24,.045,1,.045,color);
   }
  }

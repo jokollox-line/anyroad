@@ -2,8 +2,8 @@ export const SAVE_KEY='fls2027-profile-saves-v1';
 export const emptySlots=()=>({main:null,autosave:null});
 export function normalize(raw,names){
  const root=raw&&typeof raw==='object'?raw:{},out={version:1,profiles:{}};
- for(const n of names){const p=root.profiles?.[n]||{};out.profiles[n]={main:p.main??null,autosave:p.autosave??null}}
- if(names.includes(root.active))out.active=root.active;
+ for(const n of names){const p=root.profiles?.[n]||(n==='Mr. Genius'&&root.profiles?.Bradley)||{};out.profiles[n]={main:p.main??null,autosave:p.autosave??null}}
+ if(root.active==="Bradley")out.active="Mr. Genius";else if(names.includes(root.active))out.active=root.active;
  return out
 }
 export function read(storage,names){try{return normalize(JSON.parse(storage.getItem(SAVE_KEY)||'{}'),names)}catch{return normalize(null,names)}}

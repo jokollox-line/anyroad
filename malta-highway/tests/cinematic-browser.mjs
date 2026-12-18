@@ -9,6 +9,7 @@ const state=()=>page.evaluate(()=>window.__maltaQA()),set=options=>page.evaluate
 const results=[];
 try{
  await page.goto((process.env.MALTA_URL||'http://127.0.0.1:8000/malta-highway/')+'?qa=1',{waitUntil:'domcontentloaded',timeout:120000});
+ await page.locator('[data-new="0"]').click();await page.locator('[data-main="0"]').click();
  await wait(()=>window.__maltaQA?.().world==='geo'&&document.querySelector('#osmStatus').textContent.includes('road ways loaded'));
  await wait(()=>window.__maltaQA().assets.usage.categories.buildings>0&&window.__maltaQA().assets.usage.categories.vehicles>0);
  await page.locator('#pauseBtn').click();assert((await state()).paused);

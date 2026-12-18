@@ -7,7 +7,7 @@ import {instruments} from '../gameplay.mjs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const code=html.slice(html.indexOf('function approach('),html.indexOf('function geoDriveStep('));
 const transmission=new Function('accel','upgrade','damage','hz',`
- let speed=0;
+ const life={skills:{},impound:false},gameMode="career",weather="Clear",equipmentByVehicle=[],initialGarage=()=>({systems:{}}),engineOptions=[["Stock",0,0,0,0]];const fleet=[{top:150/3.6}],vehicle=0;let speed=0;
  const T={MathUtils:{clamp:(v,a,b)=>Math.max(a,Math.min(v,b))}},m={};
  ${code}
  function step(up,down,seconds,drive=true){

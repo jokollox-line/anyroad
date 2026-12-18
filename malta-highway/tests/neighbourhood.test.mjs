@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {fitsBay,assignSites} from '../neighbourhood.mjs';
+import {quote} from '../customs.mjs';
+import {mainRoad,lightsOn,localSound} from '../street-effects.mjs';
+import {vans} from '../footprint.mjs';
+const a=1.8,bay={x:60,z:12,angle:a};
+for(const [width,,length] of vans){
+ const van={x:60,z:12,a,w:width/2,l:length/2};
+ assert(fitsBay(bay,van,0,0));
+ assert(fitsBay(bay,{...van,a:a+Math.PI},0,0));
+ assert(!fitsBay(bay,{...van,a:a+Math.PI/2},0,0));
+ assert(!fitsBay(bay,{...van,x:60+Math.cos(a),z:12-Math.sin(a)},0,0));
+ assert(!fitsBay(bay,van,.6,0));
+ assert(!fitsBay(bay,van,0,.4));
+}
+const start={paint:0,rim:0,decal:0};
+assert.equal(quote(start,start),0);
+assert.equal(quote(start,{paint:5,rim:3,decal:4}),525);
+assert.equal(quote({...start,decal:4},start),0);
+assert(lightsOn(19,0)&&lightsOn(5,0)&&lightsOn(11,.8)&&!lightsOn(12,0));
+assert(mainRoad({tags:{highway:'primary'},width:4.35}));
+assert(!mainRoad({tags:{highway:'residential'},width:2.7}));
+const m={chunks:new Map([[0,{userData:{animals:[{bird:true,x:0,z:0}]}}]])};
+const ctx={state:'running',currentTime:3,createOscillator(){throw Error('Sound outside active area')}};
+localSound(m,{x:26,z:0},ctx,{},true,12);
+localSound(m,{x:0,z:0},ctx,{},true,1);
+localSound(m,{x:0,z:0},ctx,{},false,12);
+const missing={pois:new Map([['1:client',{id:'1:client',type:'client'}]]),worldPlan:{buildings:[]}};
+assignSites(missing);
+assert.equal(missing.pois.size,0);
+console.log('PASS bay geometry, shop pricing, traffic, lights, sound limits and missing premises');

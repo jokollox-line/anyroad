@@ -1,5 +1,5 @@
 """Run in malta-highway with playwright and three@0.169.0 installed."""
-import http.server, os, threading
+import http.server, os, threading, json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -15,12 +15,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),http.server.SimpleHTTPReque
     page.route('https://cdn.jsdelivr.net/npm/three@0.169.0/**',lambda r:r.fulfill(
         path=three/r.request.url.split('0.169.0/')[1],content_type='application/javascript',headers={'Access-Control-Allow-Origin':'*'}))
     page.goto(f'http://127.0.0.1:{server.server_port}/?qa=1',wait_until='domcontentloaded')
+    page.locator('[data-new="0"]').click()
+    page.locator('[data-main="0"]').click()
     page.wait_for_function("window.__maltaQA?.().world==='geo' && window.__maltaQA().frames>30",timeout=180000)
     q=page.evaluate('window.__maltaQA()')
     count=sum(p['id'].startswith('osm:') for p in q['geoPOIs'])
     print(count,q['worldPlan'],q['frameSummary'],q['draws'],q['triangles'])
     assert count>=50 and q['worldPlan']['mapped']>0 and q['worldPlan']['landmarks']>0
-    assert q['assets']['failed']==0 and q['assets']['available']==367
+    assert q['assets']['failed']==0 and q['assets']['available']==len(json.loads((root/'assets/config/assets.json').read_text())['assets'])
     page.click('#phoneToggle')
     page.click('#geoFind')
     page.fill('#findPlace','Lidl')

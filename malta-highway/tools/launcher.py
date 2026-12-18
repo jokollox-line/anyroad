@@ -43,22 +43,23 @@ def check_update():
         raise RuntimeError("Launcher must be inside the root of the Malta Highway clone.")
     if git("remote", "get-url", "origin").rstrip("/") not in REMOTE:
         raise RuntimeError("Unexpected origin remote; refusing to update.")
-    if git("branch", "--show-current") != "main":
-        raise RuntimeError("Switch to main yourself before updating. Your current branch was not changed.")
+    branch = git("branch", "--show-current")
+    if branch not in ("main", "carlos-development"):
+        raise RuntimeError("Choose main or carlos-development before updating. Your current branch was not changed.")
     if git("status", "--porcelain", "--untracked-files=normal"):
         raise RuntimeError("Local changes or untracked files found. Commit or move them yourself before updating.")
-    git("fetch", "--no-tags", "origin", "refs/heads/main:refs/remotes/origin/main")
-    local, remote = git("rev-parse", "HEAD"), git("rev-parse", "origin/main")
+    git("fetch", "--no-tags", "origin", f"refs/heads/{branch}:refs/remotes/origin/{branch}")
+    local, remote = git("rev-parse", "HEAD"), git("rev-parse", f"origin/{branch}")
     if local == remote:
         return local
-    base = git("merge-base", "HEAD", "origin/main")
+    base = git("merge-base", "HEAD", f"origin/{branch}")
     if base != local:
-        raise RuntimeError("Local main is ahead or diverged. No merge or reset was attempted.")
-    if git("status", "--porcelain", "--untracked-files=normal") or git("rev-parse", "HEAD") != local or git("branch", "--show-current") != "main":
+        raise RuntimeError("Local branch is ahead or diverged. No merge or reset was attempted.")
+    if git("status", "--porcelain", "--untracked-files=normal") or git("rev-parse", "HEAD") != local or git("branch", "--show-current") != branch:
         raise RuntimeError("Local state changed during fetch. Retry after inspecting Git status.")
     git("merge", "--ff-only", remote)
     if git("rev-parse", "HEAD") != remote:
-        raise RuntimeError("Updated revision did not match fetched main.")
+        raise RuntimeError("Updated revision did not match fetched revision.")
     return remote
 
 def version():
@@ -109,7 +110,7 @@ def play():
                     time.sleep(.1)
             else:
                 raise RuntimeError("Game server did not become ready.")
-            print("Malta Highway | commit",commit,flush=True)
+            print("FinishLine Simulator 2027 | commit",commit,flush=True)
             print("Open",URL,"| Ctrl+C to stop",flush=True)
             webbrowser.open(URL)
             while thread.is_alive():
@@ -127,7 +128,7 @@ def main():
             if occupied():
                 raise RuntimeError("Close the old game server before updating.")
             print("Current commit:",version(),flush=True)
-            print("Verified main:",check_update(),flush=True)
+            print("Verified revision:",check_update(),flush=True)
             if mode == "update-play":
                 # Reload the newly updated launcher, not the old in-memory code.
                 return subprocess.call([sys.executable, str(Path(__file__).resolve()), "play"])
@@ -137,7 +138,7 @@ def main():
     except KeyboardInterrupt:
         return 0
     except (RuntimeError, OSError, subprocess.SubprocessError) as exc:
-        print("Malta Highway:",exc,file=sys.stderr)
+        print("FinishLine Simulator 2027:",exc,file=sys.stderr)
         return 1
 
 if __name__ == "__main__":

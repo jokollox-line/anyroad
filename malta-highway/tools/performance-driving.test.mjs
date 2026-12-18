@@ -3,14 +3,14 @@ const html=await fs.readFile(new URL('../index.html',import.meta.url),'utf8');
 const run=async html=>{
  const assert=(cond,msg)=>{if(!cond)throw Error(msg)};
  const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+a.length);assert(i>=0&&j>i,'Missing production section: '+a);return html.slice(i,j)};
- new Function(html.split('<script type="module">')[1].split('</script>')[0].replace(/^\s*import[^\n]*\n/m,''));
+ new Function(html.split('<script type="module">')[1].split('</script>')[0].replace(/import\s+.*?\s+from\s+['"][^'"]+['"];/g,''));
  const handling=cut('const handling=','// Fictional game locations');
  const clock=cut('function frame(now){','function assetReport()');
  const jump=cut("const pressed=panel.hidden&&keys.has(' ');","const steps=Math.max(1,Math.ceil(Math.hypot(walkVX");
  const harness=new Function('rate','wetness','vehicle','pause',
- "const fixedStep=1/60,maxSteps=5,T={MathUtils:{clamp:(v,a,b)=>Math.max(a,Math.min(b,v))}};"+
+ "const life={skills:{},impound:false},gameMode=\"career\",weather=\"Clear\",equipmentByVehicle=[],initialGarage=()=>({systems:{}}),engineOptions=[[\"Stock\",0,0,0,0]];const startupPending=false;let stamina=100;const breakdown=()=>{},saveHeartbeat=()=>{};const fixedStep=1/60,maxSteps=5,T={MathUtils:{clamp:(v,a,b)=>Math.max(a,Math.min(b,v))}};"+
  "let last=null,debt=0,lastOriginalMap=-Infinity,previousPose=null,clockMap=null,replay=null,realMap={cars:[],people:[]},speed=0,heading=0,upgrade=0,jumpY=0,jumpV=0,jumpHeld=false,impactCooldown=0,shake=0,onFoot=false,damage=0,yawKick=0,slideX=0,slideZ=0,paused=false,framesRendered=0,qaEnabled=false;"+
- "const fleet=[{accel:12,top:32},{accel:15,top:42},{accel:10,top:35}],keys=new Set(),panel={hidden:true},van={position:{x:0,z:0},rotation:{y:0}},document={hidden:false};"+
+ "const fleet=[{accel:12,top:150/3.6},{accel:15,top:150/3.6},{accel:10,top:150/3.6}],keys=new Set(),panel={hidden:true},van={position:{x:0,z:0},rotation:{y:0}},document={hidden:false};"+
  "let ticks=0,peak=0,brakeStart=0,brakeEnd=0;"+
  "const geoRoadFree=()=>true,geoVehicleFree=()=>true,modeTick=()=>{},sampleGraphics=()=>{},snapshotPose=()=>null,geoStream=()=>{},geoGameplayFrame=()=>{},updateInstruments=()=>{},drawGeoHud=()=>{},drawMap=()=>{},renderInterpolated=()=>{},requestAnimationFrame=()=>{};"+
  handling+clock+

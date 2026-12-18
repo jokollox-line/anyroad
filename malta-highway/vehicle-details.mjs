@@ -1,18 +1,18 @@
 // One generated alloy face per design, attached to the rotating wheel assembly.
 const faces=new Map();
-function alloy(T,style){
+export function alloy(T,style){
  if(faces.has(style))return faces.get(style);
  const canvas=document.createElement('canvas');canvas.width=canvas.height=192;
  const c=canvas.getContext('2d');c.translate(96,96);
  const ring=(r,fill)=>{c.fillStyle=fill;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill()};
- const metal=['#e3eaee','#88949e','#ccad78','#e1e4dc'][style];
+ const metal=['#e3eaee','#88949e','#ccad78','#e1e4dc','#c2c8ce','#7e8d9d','#d5d4cb','#aab0b5','#697a84','#ece5d7'][style%10];
  ring(95,'#747980');ring(91,metal);ring(85,'#202732');ring(69,'#53575a');ring(61,'#444a4d');
- const count=[5,7,10,6][style];
+ const count=[5,7,10,6,5,8,6,9,8,12][style%10];
  for(let i=0;i<count;i++){
    c.rotate(Math.PI*2/count);
    c.fillStyle='#24282b';c.fillRect(51,-3,8,6);
    c.fillStyle=metal;c.fillRect(12,-5,75,10);
-   if(style===3||style===0){
+   if([0,3,4,6,7,9].includes(style%10)){
      c.save();c.translate(41,0);c.rotate(.24);c.fillRect(0,-3,48,6);c.restore();
    }
  }

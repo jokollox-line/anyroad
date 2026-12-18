@@ -23,7 +23,7 @@ check(!hitsGeoBlock({x:0,z:0,r:.5},.8,0,.2),'pole clearance');
 check(hitsGeoBlock({x:0,z:0,hx:1,hz:3,heading:Math.PI/2},2.8,0,.2),'rotated building');
 check(!hitsGeoBlock({x:0,z:0,hx:1,hz:3,heading:Math.PI/2},0,1.3,.2),'building clearance');
 const runImpact=new Function('initial','otherAngle','otherSpeed','nx','nz',`
-const van={scale:{x:1,z:1}},T={MathUtils:{clamp:(x,a,b)=>Math.max(a,Math.min(x,b))}};
+const life={skills:{}};const van={scale:{x:1,z:1}},T={MathUtils:{clamp:(x,a,b)=>Math.max(a,Math.min(x,b))}};
 let heading=0,speed=initial,slideX=0,slideZ=0,damage=0,shake=0,yawKick=0,impactCooldown=0,msg='',replay=null,history=[],dents=0;
 const dent=()=>dents++;const n={car:{rotation:{y:otherAngle},scale:{x:1,z:1}},v:otherSpeed,actual:otherSpeed};
 `+range('function vehicleImpact(','let steerInput=0;')+`

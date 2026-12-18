@@ -5,7 +5,7 @@ import {artwork} from '../street-signs.mjs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const handler=html.slice(html.indexOf("addEventListener('keydown',e=>"),html.indexOf("addEventListener('keyup',e=>"));
 const run=new Function(`
- let turnSignal=0,interactions=0,lastSignalBeat=0,fn,paused=false,replay=null;
+ const startupPending=false;let turnSignal=0,interactions=0,lastSignalBeat=0,fn,paused=false,replay=null;
  const keys=new Set(),panel={hidden:true},interact=()=>interactions++,addEventListener=(_,f)=>fn=f;
  ${handler}
  return key=>{keys.clear();fn({key,code:'Key'+key.toUpperCase(),target:{matches:()=>false}});

@@ -36,7 +36,7 @@ const drive=html.slice(html.indexOf('const handling='),html.indexOf('// Fictiona
 const run=new Function('start','kick',`
  const keys=new Set(),panel={hidden:true},van={position:{x:0,z:0},rotation:{}},m={cars:[],people:[]};
  const T={MathUtils:{clamp:(v,a,b)=>Math.max(a,Math.min(v,b))}},geoVehicleFree=()=>true;
- const fleet=[{accel:12,top:32}],wetness=0,vehicle=0,damage=0,upgrade=0,onFoot=false;
+ const life={skills:{},impound:false},gameMode="career",weather="Clear",equipmentByVehicle=[],initialGarage=()=>({systems:{}}),engineOptions=[["Stock",0,0,0,0]];const fleet=[{accel:12,top:150/3.6}],wetness=0,vehicle=0,damage=0,upgrade=0,onFoot=false;
  let heading=start,yawKick=kick,speed=9,slideX=0,slideZ=0,impactCooldown=0,shake=0;
  ${drive}
  const step=left=>geoDriveStep(m,van.position,1/120,true,false,left,false);

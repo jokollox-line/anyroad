@@ -14,20 +14,30 @@ export function roadWear(T,m){
      const offset=(rand(seed*13)>.5?1:-1)*s.width*(.21+.42*rand(seed*41));
      const x=s.ax+t*(s.bx-s.ax)+fz*offset,z=s.az+t*(s.bz-s.az)-fx*offset;
      const w=hole?.43+rand(seed*3)*.33:.94,d=hole?.6+rand(seed*5)*.51:1.72;
-     const depth=hole?.035+.064*rand(seed*19):-.009;
-     const q={x,z,w,d,fx,fz,depth};
+     const rough=hole&&rand(seed*23+123)>.54;
+     const depth=hole?(rough?.078+.041*rand(seed*19):.021+.025*rand(seed*19)):-.009;
+     const q={x,z,w,d,fx,fz,depth,rough,seed};
      for(let i=-1;i<=1;i++)for(let k=-1;k<=1;k++){
        const id=key(x+i*12,z+k*12);if(!cells.has(id))cells.set(id,[]);cells.get(id).push(q);
      }
      function vertex(i,r,c){
-       const a=i*Math.PI/10,edge=.88+.22*rand(seed+i%20*581);
+       const a=i*Math.PI/10,edge=hole?.80+.33*rand(seed+(i%20)*12713):.96+.08*rand(seed+i%20*581);
        const curve=f=>hole?f:Math.sign(f)*Math.sqrt(Math.abs(f));
        const u=curve(Math.cos(a))*w*r*edge,v=curve(Math.sin(a))*d*r*edge;
        const px=x+fz*u+fx*v,pz=z-fx*u+fz*v;
        vertices.push(px,m.height(px,pz)+.068,pz);colors.push(c,c*1.02,c*1.05);
      }
      for(let i=0;i<20;i++){
-       const rim=hole?.11+rand(seed+i*1051)*.067:.048,inner=hole?.027:.069;
+       const chip=rand(seed+i*9377);
+       const rim=hole?.058+chip*(rough?.121:.061):.048,inner=hole?(rough?.014:.029)+chip*.016:.069;
+       if(hole){
+         const edge=.064;
+         vertex(i,1,rim);vertex(i,1.14,edge);vertex(i+1,1,rim);
+         vertex(i+1,1,rim);vertex(i,1.14,edge);vertex(i+1,1.14,edge);
+         if(rough&&chip>.72){
+           vertex(i,1,.021);vertex(i+.29,1,.025);vertex(i+.5,1.32+chip*.35,.05);
+         }
+       }
        vertex(i,0,hole?.008:.057);vertex(i,.78,inner);vertex(i+1,.78,inner);
        vertex(i,.78,inner);vertex(i,1,rim);vertex(i+1,1,rim);
        vertex(i,.78,inner);vertex(i+1,1,rim);vertex(i+1,.78,inner);
@@ -45,7 +55,16 @@ export function roadWear(T,m){
    for(const q of list){
      const a=x-q.x,b=z-q.z;
      const r=((a*q.fz-b*q.fx)/q.w)**2+((a*q.fx+b*q.fz)/q.d)**2;
-     if(r<1)y-=q.depth*(1-r)**2;
+     if(r<1.32){
+       let u=r;
+       if(q.depth>0){
+         const angle=(Math.atan2((a*q.fx+b*q.fz)/q.d,(a*q.fz-b*q.fx)/q.w)*10/Math.PI+20)%20;
+         const i=Math.floor(angle),t=angle-i;
+         const edge=.80+.33*((1-t)*rand(q.seed+i*12713)+t*rand(q.seed+((i+1)%20)*12713));
+         u=r/(edge*edge);
+       }
+       if(u<1)y-=q.depth*(q.rough?1-u**2:(1-u)**2);
+     }
    }
    return y;
  };
@@ -57,9 +76,10 @@ export function suspension(o,contact,heading,speed,dt){
  const state=o.userData.suspension??=Array.from({length:4},()=>({y:0,v:0}));
  let heave=0,pitch=0,roll=0,i=0;
  for(const axle of [-1,1])for(const side of [-1,1]){
-   const a=axle*1.4*o.scale.z,b=side*.82*o.scale.x;
+   const [width,,length]=o.userData.assetSpec||[1.9,2,4.42];
+   const a=axle*(length*.317)*o.scale.z,b=side*width*.43*o.scale.x;
    const px=x+fx*a+fz*b,pz=z+fz*a-fx*b,s=state[i++];
-   const steps=Math.max(2,Math.ceil(Math.abs(speed)*dt/.16)),h=dt/steps;
+   const steps=Math.max(2,Math.ceil(dt*120),Math.ceil(Math.abs(speed)*dt/.09)),h=dt/steps;
    for(let j=1;j<=steps;j++){
      const back=(steps-j)*h*speed,target=contact(px-fx*back,pz-fz*back);
      s.v+=((target-s.y)*390-s.v*19)*h;s.y+=s.v*h;

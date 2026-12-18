@@ -1237,25 +1237,25 @@
         "size": [
           2.858,
           3.1,
-          8.196
+          7.085
         ],
         "center": [
-          0,
+          0.0,
           1.55,
-          0.5555
+          0.0
         ]
       },
       "movable_parts": "named rigid nodes; game physics not embedded",
       "bounds_m": [
         [
           -1.429,
-          0,
+          0.0,
           -3.5425
         ],
         [
           1.429,
           3.1,
-          4.6535
+          3.5425
         ]
       ],
       "budget_class": "traffic",
@@ -12179,6 +12179,69 @@
       "forward": "+Z",
       "collision": "box",
       "source": "Original / tools/reconstruction.py"
+    },
+    {
+      "id": "bicycle_rider",
+      "category": "street",
+      "path": "models/street/bicycle_rider.glb",
+      "triangles": 844,
+      "bytes": 44556,
+      "bounds_m": [
+        [
+          -0.345,
+          0.02092,
+          -0.934
+        ],
+        [
+          0.345,
+          1.72312,
+          0.934
+        ]
+      ],
+      "forward": "+Z",
+      "model_fidelity": "original procedural game model"
+    },
+    {
+      "id": "hen",
+      "category": "street",
+      "path": "models/street/hen.glb",
+      "triangles": 168,
+      "bytes": 14264,
+      "bounds_m": [
+        [
+          -0.28208,
+          -0.003,
+          -0.26413
+        ],
+        [
+          0.28208,
+          0.705,
+          0.41
+        ]
+      ],
+      "forward": "+Z",
+      "model_fidelity": "original procedural game model"
+    },
+    {
+      "id": "chick",
+      "category": "street",
+      "path": "models/street/chick.glb",
+      "triangles": 156,
+      "bytes": 12688,
+      "bounds_m": [
+        [
+          -0.12976,
+          -0.00138,
+          -0.1215
+        ],
+        [
+          0.12976,
+          0.28938,
+          0.1886
+        ]
+      ],
+      "forward": "+Z",
+      "model_fidelity": "original procedural game model"
     }
   ]
 }

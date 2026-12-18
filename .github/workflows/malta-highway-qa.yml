@@ -22,6 +22,9 @@ jobs:
           python3 malta-highway/tools/launcher_test.py
           node malta-highway/tools/asset-catalogue.test.mjs
           node malta-highway/tests/core.test.mjs
+          node malta-highway/tests/optimisation.test.mjs
+          node malta-highway/tests/reconstruction.test.mjs
+          node malta-highway/tests/cinematic-rendering.test.mjs
           node malta-highway/tools/performance-driving.test.mjs
           node malta-highway/tools/gameplay.test.mjs
           node malta-highway/tools/radio.test.mjs

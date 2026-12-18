@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {partitionTriangles,createRollingGrid,boundedCache,streamCandidates,createQualityGovernor} from '../performance.mjs';
+let n=0;const check=(v,msg)=>{assert(v,msg);n++};
+const positions=Float32Array.from([-2,1,-2, 1,2,-2, -2,3,1, 1,4,1, 242,5,0, 245,6,0, 242,7,5]);
+const uv=Float32Array.from([0,0,1,0,0,1,1,1,0,0,1,0,0,1]);
+const index=Uint16Array.from([0,1,2,2,1,3,4,5,6]);
+const tiles=partitionTriangles({position:{array:positions,itemSize:3},uv:{array:uv,itemSize:2}},index,240);
+check(tiles.length===3,'separate negative and positive spatial bins');
+check(tiles.reduce((v,t)=>v+t.index.length,0)===index.length,'all triangles preserved exactly once');
+const actual=tiles.flatMap(t=>Array.from(t.index,i=>[...t.attributes.position.array.slice(i*3,i*3+3),...t.attributes.uv.array.slice(i*2,i*2+2)]));
+const expected=Array.from(index,i=>[...positions.slice(i*3,i*3+3),...uv.slice(i*2,i*2+2)]);
+check(JSON.stringify(actual)===JSON.stringify(expected),'triangle winding, elevation and UV preserved');
+const unindexed=partitionTriangles({position:Float32Array.from([0,0,0,1,0,0,0,0,1,500,0,0,501,0,0,500,0,1])},null);
+check(unindexed.length===2&&unindexed.every(t=>t.index.length===3),'non-indexed meshes supported');
+const height=(x,z)=>Math.sin(x*.001)*10+z*.01;
+for(const [size,step] of [[80,16],[128,10],[160,8]]){
+ const grid=createRollingGrid(size,step,height),first=grid.move(0,0),second=grid.move(80,0),stationary=grid.move(80,0);
+ check(first.samples===(size+1)**2,'cold grid samples');check(second.samples===80/step*(size+1),'only newly exposed columns sampled');
+ check(stationary.samples===0&&!stationary.changed,'no resampling stationary grid');
+ const reversed=grid.move(0,-80);for(let z=0;z<=size;z+=7)for(let x=0;x<=size;x+=7)assert.equal(reversed.values[z*(size+1)+x],height((x-size/2)*step,-80+(z-size/2)*step));
+ check(true,'exact heights after reverse diagonal motion');
+ const jump=grid.move(-4000,4000);check(jump.samples===(size+1)**2,'safe full refresh on teleport');
+}
+const c=boundedCache(2);c.set('a',1);c.set('b',2);c.get('a');c.set('c',3);check(c.size===2&&c.get('b')===undefined&&c.get('a')===1,'bounded LRU');
+const loaded=new Map([['0,0',{}]]),stream=streamCandidates(0,0,78,40,40,0,0,loaded);
+check(!stream.some(([a,b])=>a===0&&b===0),'no duplicate loaded chunk');
+check(stream.some(([a,b])=>a===2&&b===0),'prefetch forward beyond near ring');
+check(stream.every(([a,b])=>Math.abs(a)<=2&&Math.abs(b)<=2),'prefetch bounded');
+check(new Set(stream.map(p=>p.join(','))).size===stream.length,'unique queue');
+check(streamCandidates(0,0,40,40,0,0,3,loaded).length===24,'ultra scenery ring');
+const governor=createQualityGovernor();check(governor.observe(500,500,3,true)===null&&governor.observe(1000,500,3,true)===null&&governor.observe(1500,500,3,true).level===2,'sustained slow frames lower quality');
+governor.reset();governor.observe(500,500,2,true);governor.observe(1000,500,2,true,false);check(governor.observe(1500,500,2,true)===null,'paused interval resets stall count');
+governor.reset();let result;for(let i=1;i<=3;i++)result=governor.observe(i*500,500,3,false);check(result.level===3,'manual quality respected');
+console.log(n+' optimisation assertions passed; 160-grid one-axis 80 m move: 1610 new vs 25921 original height samples (93.8% reduction).');

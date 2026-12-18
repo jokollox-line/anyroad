@@ -13,7 +13,7 @@ try {
   try{
    await page.addInitScript(p=>localStorage.setItem('mh-graphics',p),preset);
    await page.goto(url,{waitUntil:'domcontentloaded',timeout:120000});
-   await page.waitForFunction(()=>window.__maltaQA?.().world==='geo',null,{timeout:120000,polling:500});
+   await page.waitForFunction(()=>window.__maltaQA?.().world==='geo'&&document.getElementById('osmStatus').textContent.includes('road ways loaded'),null,{timeout:120000,polling:500});
    await page.waitForFunction(()=>{const a=window.__maltaQA().assets;return a.phase==='fallback'||(a.phase==='ready'&&a.queue.active===0&&a.queue.queued===0)},null,{timeout:120000,polling:500});
    await page.waitForTimeout(12000);
    const state=await page.evaluate(()=>window.__maltaQA());const env=await page.evaluate(()=>({ua:navigator.userAgent,deviceMemory:navigator.deviceMemory,cores:navigator.hardwareConcurrency,viewport:[innerWidth,innerHeight],dpr:devicePixelRatio}));

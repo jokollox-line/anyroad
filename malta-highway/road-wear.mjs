@@ -1,3 +1,4 @@
+import {tileMesh} from './performance.mjs';
 // Fixed world coordinates ensure that visual wear and physical contact agree.
 export function roadWear(T,m){
  const cells=new Map(),vertices=[],colors=[];
@@ -37,8 +38,7 @@ export function roadWear(T,m){
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- const wear=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.99}));
- wear.receiveShadow=true;m.group.add(wear);
+ m.wearTileCount=tileMesh(T,m.group,geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.99})).length;
  return function contact(x,z){
    const list=cells.get(key(x,z));if(!list)return 0;
    let y=0;

@@ -6,7 +6,7 @@ const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url)));
 const data=read('data/districts.json'),rings=read('data/pilot-footprints.json');
 const assets=read('assets/config/assets.json').assets.filter(a=>a.id.startsWith('mt_'));
 const ids=new Set(assets.map(a=>a.id));
-assert.equal(ids.size,51);
+assert.equal(ids.size,38);
 assert.equal(data.metadata.sha256,rings.metadata.sha256);
 assert.equal(data.districts.length,new Set(data.districts.map(d=>d[0])).size);
 for(const [id,x,y,d,w,a,h,method] of data.sites){

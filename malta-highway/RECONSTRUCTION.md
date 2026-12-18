@@ -79,3 +79,6 @@ No save schema migration. Finish or cancel active OSM deliveries before
 reverting the whole commit including the registry. Remaining gates include
 faster planning, GPU drives, walk-up and mission completion, visual comparisons,
 vehicle damage and replay checks, access verification and shared scale and terrain.
+
+## Integrated release vehicle cleanup
+The 13 generic mt_* vehicle substitutes are retired; all 38 mt_* buildings and street props remain. Traffic uses named real-car models and functional utility vehicles from the original catalogue, with finishline_service_van restored as the default player vehicle. The reconstruction generator no longer emits the retired vehicle variants. Original GLBs are retained for the named cars and service fleet; these are original game models, not scanned or manufacturer-supplied meshes.

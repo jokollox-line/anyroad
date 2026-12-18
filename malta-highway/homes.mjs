@@ -9,7 +9,7 @@ const layouts=[
  [[0,2],[0,1],[4,0],[4,3],[6,4]]
 ];
 export function newRoom(owner){
- return layouts[owner].map(([x,y],id)=>({x,y,id,turn:0,active:false}));
+ return layouts[owner%layouts.length].map(([x,y],id)=>({x,y,id,turn:0,active:false}));
 }
 function bounds(o){
  const [,a,b]=designs[o.id],swap=o.turn%2;
@@ -22,11 +22,11 @@ export function fits(room,item){
    return other.id===item.id||x>=w||y>=h||r<=u||b<=v;
  });
 }
-export function roomEditor(owner,name,menu,rest){
+export function roomEditor(owner,name,menu,rest,store=null){
  const key='mh-room-v1-'+owner;
  let room=newRoom(owner),index=0;
  try{
-   const saved=JSON.parse(localStorage.getItem(key));
+   const saved=store?store.load():JSON.parse(localStorage.getItem(key));
    if(Array.isArray(saved)&&saved.length===designs.length&&saved.every((o,i)=>o.id===i&&
      [o.x,o.y,o.turn].every(Number.isInteger)&&o.turn>=0&&o.turn<4&&fits(saved,o)))room=saved;
  }catch{}
@@ -37,7 +37,7 @@ export function roomEditor(owner,name,menu,rest){
  const $=id=>document.getElementById(id),floor=$('floor'),note=$('roomNote');
  function render(){
    floor.replaceChildren();
-   floor.style.backgroundColor=room[1].active?'#ffe1a3':['#c8af94','#b4cabb','#b2c3d6'][owner];
+   floor.style.backgroundColor=room[1].active?'#ffe1a3':['#c8af94','#b4cabb','#b2c3d6'][owner%3];
    for(const o of room){
      const [x,y,r,b]=bounds(o),btn=document.createElement('button');
      btn.title=designs[o.id][0];btn.setAttribute('aria-label',btn.title);
@@ -52,7 +52,7 @@ export function roomEditor(owner,name,menu,rest){
  function change(o,message='Layout saved'){
    if(!fits(room,o)){note.textContent='Not enough space. Choose a clear tile.';return}
    room[index]=o;render();note.textContent=message;
-   try{localStorage.setItem(key,JSON.stringify(room))}catch{note.textContent='Storage unavailable. Changes are temporary.'}
+   try{store?store.save(room):localStorage.setItem(key,JSON.stringify(room))}catch{note.textContent='Storage unavailable. Changes are temporary.'}
  }
  floor.onclick=e=>{const box=floor.getBoundingClientRect();change({...room[index],x:Math.floor(7*(e.clientX-box.left)/box.width),y:Math.floor(5*(e.clientY-box.top)/box.height)})};
  $('rotateItem').onclick=()=>change({...room[index],turn:(room[index].turn+1)%4});

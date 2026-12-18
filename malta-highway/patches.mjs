@@ -10,7 +10,9 @@ export const roadmap=[
  ['11','Phone','Navigation, job messages, contacts and a usable wallet.']
 ];
 export function patchMenu(menu){
- menu('FinishLine Simulator 2027 · Patch 03.4',`
+ menu('FinishLine Simulator 2027 · Patch 03.7',`
+ <p><strong>Story campaigns</strong> · Choose one of three main characters and create up to ten campaign slots. Each has a manual save, an autosave and an independent story roster. Complete story chapters to unlock side characters and their own paths.</p>
+ <p><strong>Career</strong> · Patch 03.6 added trade jobs, material costs, a calendar, weather, the Pembroke home and vehicle impounds.</p>
  <p><strong>Performance</strong> · Five gears come standard. Press G to shift up, Shift + G for automatic, or G on foot to greet. Buy individual gears up to 12, stronger brakes, faster steering, reverse upgrades and an automatic turbo at the garage.</p>
  <p><strong>Driving view</strong> · Hold the right mouse button and drag to look around. The rear camera can be switched off in Settings. Follow the red vehicle on the blue route.</p>
  <p><strong>Street life</strong> · Watch pigeons, sparrows and robins leave their perches. Main routes carry more traffic. Look for five additional trade decals in the garage.</p>

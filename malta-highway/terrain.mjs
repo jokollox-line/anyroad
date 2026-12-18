@@ -1,3 +1,4 @@
+import {createRollingGrid} from './performance.mjs';
 // Synthetic relief for 2D GeoJSON. Rasterise once, fading to zero near water.
 // All heights are in game metres. The original flat shore remains underneath.
 export function createRelief(rings, bounds) {
@@ -44,26 +45,19 @@ export function createRelief(rings, bounds) {
 
 // A moving, grid-aligned patch covers the full camera range with bounded cost.
 export function terrainPatch(T,group,height){
-  const n=160,stride=n+1,coords=new Float32Array(stride*stride*3),indices=[];
-  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    const a=j*stride+i;
-    indices.push(a,a+stride,a+1,a+1,a+stride,a+stride+1);
-  }
-  const geo=new T.BufferGeometry(),pos=new T.BufferAttribute(coords,3);
-  geo.setAttribute('position',pos);geo.setIndex(indices);
-  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:0xb8b496}));
-  mesh.receiveShadow=true;mesh.frustumCulled=false;group.add(mesh);
-  let cx=Infinity,cz=Infinity;
-  return (x,z)=>{
-    const a=Math.round(x/80)*80,b=Math.round(z/80)*80;
-    if(a===cx&&b===cz)return;
-    cx=a;cz=b;
-    for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
-      const px=cx+(i-n/2)*8,pz=cz+(j-n/2)*8,y=height(px,pz);
-      pos.setXYZ(j*stride+i,px,y>0?y-.095:-.32,pz);
-    }
-    pos.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere();
-  };
+ const material=new T.MeshStandardMaterial({color:0xb8b496});let mesh=null,grid=null,n=0,step=0,level=-1;
+ const stats={updates:0,samples:0,reused:0,triangles:0,lastSamples:0};
+ function setQuality(q){const next=q===0?0:q===1?1:2;if(next===level)return;level=next;n=[80,128,160][next];step=1280/n;const stride=n+1,coords=new Float32Array(stride*stride*3),indices=[];
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*stride+i;indices.push(a,a+stride,a+1,a+1,a+stride,a+1+stride)}
+ if(mesh){mesh.removeFromParent();mesh.geometry.dispose()}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(coords,3).setUsage(T.DynamicDrawUsage));geo.setIndex(indices);mesh=new T.Mesh(geo,material);mesh.receiveShadow=true;mesh.frustumCulled=false;group.add(mesh);
+ grid=createRollingGrid(n,step,height);stats.triangles=n*n*2;
+ }
+ function update(x,z,q=2){setQuality(q);const cx=Math.round(x/80)*80,cz=Math.round(z/80)*80,r=grid.move(cx,cz);if(!r.changed)return;const pos=mesh.geometry.attributes.position,stride=n+1;
+ for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const k=j*stride+i,y=r.values[k];pos.setXYZ(k,cx+(i-n/2)*step,y>0?y-.095:-.32,cz+(j-n/2)*step)}
+ pos.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingSphere();stats.updates++;stats.samples+=r.samples;stats.reused+=r.reused;stats.lastSamples=r.samples;
+ }
+ update.stats=()=>({...stats});return update;
 }
 
 export function followGrade(o,height,heading,base){

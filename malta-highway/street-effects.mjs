@@ -1,3 +1,4 @@
+import {cityBird} from './city-birds.mjs';
 export function animals(T,g,b,box,ball){
  const id=Math.abs(b.seed);
  if(!b.frontage||b.landmark||(!b.site&&id%17))return;
@@ -7,12 +8,8 @@ export function animals(T,g,b,box,ball){
  const x=b.x+Math.cos(b.heading)*lateral+Math.sin(b.heading)*offset;
  const z=b.z-Math.sin(b.heading)*lateral+Math.cos(b.heading)*offset;
  a.position.set(x,.22,z);a.rotation.y=b.heading-b.side*1.35;
- (g.userData.animals??=[]).push({x,z,bird});
- if(bird){
-  ball(a,0,.098,0,.088,0x596573).scale.z=1.48;
-  ball(a,0,.18,.091,.058,0x32464d);box(a,0,.18,.16,.026,.02,.055,0xe3aa52);
-  box(a,0,.092,-.14,.074,.025,.13,0x364358);
- }else{
+ (g.userData.animals??=[]).push(bird?cityBird(T,a,b,id,box,ball):{x,z,bird});
+ if(!bird){
   const fur=0xb47845;
   ball(a,0,.39,0,.203,fur).scale.set(.8,.9,1.66);ball(a,0,.58,.28,.155,fur);
   box(a,0,.54,.42,.15,.105,.15,0x533527);box(a,0,.49,.24,.25,.042,.23,0xa63826);
@@ -29,14 +26,14 @@ export function localSound(m,p,ctx,master,enabled,hour){
  for(const chunk of m.chunks.values())for(const a of chunk.userData.animals||[]){
   if(a.bird&&(hour<5||hour>20))continue;
   const gain=1-Math.hypot(a.x-p.x,a.z-p.z)/(a.bird?24:38);
-  if(gain>0)sources.push({gain,bird:a.bird});
+  if(gain>0)sources.push({gain,bird:a.bird,kind:a.kind});
  }
  if(!sources.length)return;
- const {bird,gain}=sources[Math.floor(Math.random()*sources.length)];
+ const {bird,gain,kind}=sources[Math.floor(Math.random()*sources.length)];
  m.nextCall=ctx.currentTime+4+Math.random()*10;
  for(let i=0;i<(bird?3:2);i++){
   const t=ctx.currentTime+i*(bird?.15:.34),o=ctx.createOscillator(),v=ctx.createGain(),filter=ctx.createBiquadFilter();
-  const pitch=bird?2200+Math.random()*1100:138+Math.random()*45;
+  const pitch=bird?(kind==="pigeon"?330:2200+Math.random()*1100):138+Math.random()*45;
   o.type=bird?'sine':'sawtooth';filter.type='lowpass';filter.frequency.value=bird?6400:710;
   o.frequency.setValueAtTime(pitch,t);o.frequency.exponentialRampToValueAtTime(pitch*1.55,t+.042);o.frequency.exponentialRampToValueAtTime(pitch*.76,t+(bird?.104:.21));
   v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(gain*gain*(bird?.053:.19),t+.016);v.gain.exponentialRampToValueAtTime(.00001,t+(bird?.11:.23));

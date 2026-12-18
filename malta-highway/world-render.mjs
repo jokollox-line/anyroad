@@ -47,9 +47,9 @@ export function renderPlannedChunk(T,g,plan,cx,cz,{assetLibrary,box,ball,styleFo
 }
  // Merge adjacent valid intervals before assigning pedestrians, preserving continuous walking.
  const paths=new Map();for(const r of ribbons){const [_,id,i,side]=r.id.split(':'),k=id+':'+side;if(!paths.has(k))paths.set(k,[]);paths.get(k).push({...r,index:Number(i)})}
- for(const path of paths.values()){if(people.length>=44)break;path.sort((a,b)=>a.index-b.index);let run=[];const runs=[];for(const r of path){if(run.length&&r.index!==run.at(-1).index+1){runs.push(run);run=[]}run.push(r)}if(run.length)runs.push(run);for(const line of runs){if(people.length>=44)break;const a=line[0],b=line.at(-1),seed=Number(a.id.split(':')[1])*37+a.index*3+(a.side===1?1:0),hz=(Math.hypot(b.x-a.x,b.z-a.z)+a.hz+b.hz)/2;if(hz<1.6||hash(seed+12)<.919||cityAt(a.x,a.z).d>470)continue;
+ for(const path of paths.values()){if(people.length>=51)break;path.sort((a,b)=>a.index-b.index);let run=[];const runs=[];for(const r of path){if(run.length&&r.index!==run.at(-1).index+1){runs.push(run);run=[]}run.push(r)}if(run.length)runs.push(run);for(const line of runs){if(people.length>=51)break;const a=line[0],b=line.at(-1),seed=Number(a.id.split(':')[1])*37+a.index*3+(a.side===1?1:0),hz=(Math.hypot(b.x-a.x,b.z-a.z)+a.hz+b.hz)/2;if(hz<1.6||hash(seed+12)<.899||cityAt(a.x,a.z).d>470)continue;
  const r={...a,x:(a.x+b.x)/2,z:(a.z+b.z)/2,hz};resident(T,g,r,seed,key,people,box,ball,addFace);
- if(hz>3&&seed%3===0&&people.length<44){
+ if(hz>3&&seed%3===0&&people.length<51){
    const lead=people.at(-1);
    resident(T,g,r,seed,key,people,box,ball,addFace,true);
    lead.partner=people.at(-1);lead.partner.partner=lead;

@@ -2,21 +2,26 @@ import {alloy} from './vehicle-details.mjs';
 export const finishes=[0xf6ce20,0xe7e7e7,0x35485d,0xc44129,0x276653,0x2483b6];
 const paints=['Site yellow','Pearl','Slate','Brick','Pine','Azure'];
 const rims=['Split five','Graphite seven','Bronze ten','Twin six'];
-const decals=['None','Tower crane','Brickwork','Hard hat','Crossed tools','Roofline'];
+const decals=['None','Tower crane','Brickwork','Hard hat','Crossed tools','Roofline','Paint roller','Excavator','Lightning','Pipework','Tile diamond'];
 const artwork=[];
 function badge(i){
  if(artwork[i])return artwork[i];
  const canvas=document.createElement('canvas');canvas.width=640;canvas.height=192;
  const c=canvas.getContext('2d');c.fillStyle='#132232';c.fillRect(0,0,640,192);
- c.fillStyle=c.strokeStyle=['','#ffcd37','#ff8056','#fee345','#84dfcb','#f2be86'][i];c.lineWidth=12;
+ c.fillStyle=c.strokeStyle=['','#ffcd37','#ff8056','#fee345','#84dfcb','#f2be86','#f994b1','#ffbc39','#c6ee5e','#6ddafa','#dbb8fa'][i];c.lineWidth=12;
  const line=(...p)=>{c.beginPath();c.moveTo(...p[0]);for(const a of p.slice(1))c.lineTo(...a);c.stroke()};
  if(i===1){line([63,165],[63,25],[160,63],[19,63]);line([143,66],[143,117],[127,117]);c.fillRect(32,151,64,12)}
  if(i===2)for(let y=0;y<3;y++)for(let x=0;x<3;x++)c.fillRect(16+x*48+(y%2)*14,40+y*40,43,33);
  if(i===3){c.beginPath();c.arc(94,117,64,Math.PI,2*Math.PI);c.fill();c.fillRect(16,123,156,15);c.fillRect(80,39,28,44)}
  if(i===4){line([35,153],[139,49]);line([106,26],[161,81]);line([44,47],[148,151]);line([55,24],[27,44],[44,70],[74,51])}
  if(i===5){line([18,92],[94,31],[169,92]);line([45,86],[45,146],[140,146],[140,86]);c.fillRect(82,103,23,47)}
+ if(i===6){c.fillRect(25,34,115,41);line([141,54],[161,54],[161,94],[89,94],[89,153]);c.fillRect(77,117,24,46)}
+ if(i===7){line([28,155],[111,155]);c.fillRect(33,101,70,37);line([40,101],[40,68],[74,68],[84,101],[121,32],[161,105]);line([163,100],[163,124],[129,124],[144,110])}
+ if(i===8){c.beginPath();c.moveTo(98,22);for(const [x,y] of [[43,104],[88,104],[67,172],[154,73],[110,73],[137,22]])c.lineTo(x,y);c.closePath();c.fill()}
+ if(i===9){c.lineWidth=25;line([21,50],[95,50],[95,140],[168,140]);c.fillRect(28,27,15,46);c.fillRect(145,117,15,46);c.fillRect(72,88,46,15)}
+ if(i===10){c.save();c.translate(94,96);c.rotate(Math.PI/4);for(const x of [-53,4])for(const y of [-53,4])c.fillRect(x,y,49,49);c.restore()}
  c.fillRect(192,28,4,136);c.font='900 57px sans-serif';c.fillStyle='white';c.fillText('FINISHLINE',224,92,395);
- c.font='bold 34px sans-serif';c.fillText(['','HEAVY LIFT','MASONRY','SITE SAFETY','MAINTENANCE','ROOFING'][i],226,145,388);
+ c.font='bold 34px sans-serif';c.fillText(['','HEAVY LIFT','MASONRY','SITE SAFETY','MAINTENANCE','ROOFING','DECORATING','EXCAVATION','ELECTRICAL','PLUMBING','TILING'][i],226,145,388);
  return artwork[i]=canvas;
 }
 export function livery(T,car,i){

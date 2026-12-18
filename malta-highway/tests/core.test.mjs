@@ -1,3 +1,4 @@
+import './startup-saves.test.mjs';
 import {circleHits} from '../footprint.mjs';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';

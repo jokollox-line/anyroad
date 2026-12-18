@@ -2,7 +2,7 @@
 // All heights are in game metres. The original flat shore remains underneath.
 export function createRelief(rings, bounds) {
   const {minX,minZ,maxX,maxZ}=bounds;
-  const step=Math.max(24,(maxX-minX)/1200,(maxZ-minZ)/1200);
+  const step=Math.max(40,(maxX-minX)/1000,(maxZ-minZ)/1000);
   const x0=minX-12*step,z0=minZ-12*step;
   const w=Math.ceil((maxX-minX)/step)+25,h=Math.ceil((maxZ-minZ)/step)+25;
   const canvas=document.createElement('canvas');

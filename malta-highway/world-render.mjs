@@ -9,7 +9,7 @@ export function renderPlannedChunk(T,g,plan,cx,cz,{assetLibrary,box,ball,styleFo
  const key=cx+','+cz,blockers=g.userData.blockers;
  function groupAt(r){const o=new T.Group();o.position.set(r.x,0,r.z);o.rotation.y=r.heading;g.add(o);return o}
  function building(r){const o=groupAt(r);facade(r,o);plaque(T,o,r)}
- function facade(r,o){const style=styleFor(r.city,r.distance),h=3.9+Math.floor(hash(r.seed+13)*3)*2.5,w=r.hx*2,d=r.hz*2,choices=r.distance>470?['villa_01','farmhouse_01']:h>7?['apartment_01','apartment_04','apartment_07']:['townhouse_01','townhouse_03','townhouse_06','townhouse_09'];blockers.push({x:r.x,z:r.z,hx:r.hx,hz:r.hz,heading:r.heading});
+ function facade(r,o){const style=styleFor(r.city,r.distance),h=3.3+Math.floor(hash(r.seed+13)*4)*3.0,w=r.hx*2,d=r.hz*2,choices=r.distance>470?['villa_01','farmhouse_01']:h>7?['apartment_01','apartment_04','apartment_07']:['townhouse_01','townhouse_03','townhouse_06','townhouse_09'];blockers.push({x:r.x,z:r.z,hx:r.hx,hz:r.hz,heading:r.heading});
  const design=architecture(r);
  if(design&&!r.landmark){
    const angle=-r.side*Math.PI/2;

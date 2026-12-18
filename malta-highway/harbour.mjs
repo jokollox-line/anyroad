@@ -28,14 +28,14 @@ export function harbour(T,m,project,isLand,box){
    geo.computeVertexNormals();water.add(new T.Mesh(geo,material));
  }
  ribbon(sand,new T.MeshStandardMaterial({color:0xe9cc91,side:T.DoubleSide}));
- const clock={value:0},night={value:1};
+ const clock={value:0},night={value:1},cinematic={value:0},wetness={value:0},sunDir={value:new T.Vector3(1,.5,0)};
  const vertexShader=`varying vec3 wp;uniform float clock;
  void main(){wp=(modelMatrix*vec4(position,1.)).xyz;
  #ifdef SWELL
  wp.y+=.047*sin(dot(wp.xz,vec2(.55,.29))+clock*1.6)+.029*cos(wp.x*.37-wp.z*.91+clock*2.);
  #endif
  gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`;
- const fragmentShader=`varying vec3 wp;uniform float clock,night;
+ const fragmentShader=`varying vec3 wp;uniform float clock,night,cinematic,wetness;uniform vec3 sunDir;
  void main(){
  vec2 p=wp.xz;
  float l=sin(p.x*1.83+p.y*.74+clock*1.8+sin(p.y*.82-clock))*.5+.5;
@@ -44,6 +44,7 @@ export function harbour(T,m,project,isLand,box){
  #ifdef SWELL
  vec3 col=mix(vec3(.016,.145,.213),vec3(.039,.32,.39),l*.55+w*.35);
  col+=vec3(.62,.85,.9)*pow(w*l,8.)*.7;
+ vec3 n=normalize(vec3(.055*cos(p.x*.55+p.y*.29+clock*1.6),1.,.045*sin(p.x*.37-p.y*.91+clock*2.)));vec3 eye=normalize(cameraPosition-wp),refl=reflect(-eye,n);float fres=pow(1.-clamp(dot(n,eye),0.,1.),4.);float glint=pow(max(0.,dot(refl,normalize(sunDir))),42.)*smoothstep(0.,.16,sunDir.y);vec3 sky=mix(vec3(.12,.23,.34),vec3(.62,.72,.77),fres)*(1.-wetness*.4);col=mix(col,sky,fres*.48*cinematic)+vec3(1.0,.62,.27)*glint*cinematic*.9;
  gl_FragColor=vec4(col*night,fade);
  #else
  gl_FragColor=vec4(vec3(.85,.96,.96)*night,fade*(.22+.58*smoothstep(.35,.8,l*.55+w*.45)));
@@ -51,7 +52,7 @@ export function harbour(T,m,project,isLand,box){
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`;
- const shader=waves=>new T.ShaderMaterial({vertexShader,fragmentShader,uniforms:{clock,night},
+ const shader=waves=>new T.ShaderMaterial({vertexShader,fragmentShader,uniforms:{clock,night,cinematic,wetness,sunDir},
    defines:waves?{SWELL:1}:{},side:T.DoubleSide,transparent:true,depthWrite:false});
  const patch=new T.Mesh(new T.PlaneGeometry(680,680,156,156),shader(true));
  patch.rotation.x=-Math.PI/2;patch.renderOrder=-5;water.add(patch);
@@ -85,9 +86,9 @@ export function harbour(T,m,project,isLand,box){
  }
  for(let i=0;i<9;i++)vessel(i>=6);
  let lastX=Infinity,lastZ=Infinity;
- return (camera,time,day)=>{
+ return (camera,time,day,enhanced=false,wet=0)=>{
    const {x,z}=camera.position;
-   clock.value=time;night.value=.12+.88*Math.max(0,Math.sin((day-6)*Math.PI/12));
+   clock.value=time;cinematic.value=enhanced?1:0;wetness.value=wet;const a=(day-6)*Math.PI/12;sunDir.value.set(Math.cos(a),Math.sin(a)*.84,Math.sin(a)*.54).normalize();night.value=.12+.88*Math.max(0,Math.sin((day-6)*Math.PI/12));
    patch.position.set(Math.round(x/40)*40,-.19,Math.round(z/40)*40);
    if(Math.hypot(lastX-x,lastZ-z)>30){
      lastX=x;lastZ=z;

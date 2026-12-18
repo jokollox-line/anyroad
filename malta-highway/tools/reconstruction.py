@@ -188,14 +188,7 @@ def vehicle(name,w,h,l,color,cabin):
         for s in (-1,1):box(s*w*.47,sill+.09,-l*.34,.09,.2,l*.3,color)
     export(name,'vehicles')
 
-for spec in [('city',1.64,1.45,3.46,red,.69),('roadster',1.62,1.18,3.43,'e2ad36',.44),
-             ('compact',1.695,1.49,4.06,'28497d',.73),('coupe',1.94,1.27,4.69,'5697af',.58),
-             ('saloon',1.8,1.46,4.6,steel,.61),('suv',1.87,1.72,4.57,green,.78),
-             ('courier',1.86,1.97,4.55,'cd6333',.9),('pickup',1.89,1.82,5.1,'875045',.44),
-             ('taxi',1.82,1.53,4.6,ivory,.62),('utility',1.95,1.95,5.36,gold,.5),
-             ('estate',1.82,1.5,4.7,'6b757b',.79),('bus',2.52,3.13,10.5,'51afaa',.99),
-             ('service',1.9,2.075,4.42,'ffffff',.9)]:
-    vehicle(*spec)
+# Vehicle variants are supplied by the existing named-car catalogue; do not generate mt_* vehicle substitutes.
 
 for style in ['dome','bell','gate','bastion','shelter','bench','kiosk','planter','rubble','solar','quay','ramp','boat','fountain']:
     if style in ('dome','bell'):

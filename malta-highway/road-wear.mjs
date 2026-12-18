@@ -79,7 +79,7 @@ export function suspension(o,contact,heading,speed,dt){
    const [width,,length]=o.userData.assetSpec||[1.9,2,4.42];
    const a=axle*(length*.317)*o.scale.z,b=side*width*.43*o.scale.x;
    const px=x+fx*a+fz*b,pz=z+fz*a-fx*b,s=state[i++];
-   const steps=Math.max(2,Math.ceil(Math.abs(speed)*dt/.16)),h=dt/steps;
+   const steps=Math.max(2,Math.ceil(dt*120),Math.ceil(Math.abs(speed)*dt/.09)),h=dt/steps;
    for(let j=1;j<=steps;j++){
      const back=(steps-j)*h*speed,target=contact(px-fx*back,pz-fz*back);
      s.v+=((target-s.y)*390-s.v*19)*h;s.y+=s.v*h;

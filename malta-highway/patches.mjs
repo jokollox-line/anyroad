@@ -10,7 +10,9 @@ export const roadmap=[
  ['11','Phone','Navigation, job messages, contacts and a usable wallet.']
 ];
 export function patchMenu(menu){
- menu('FinishLine Simulator 2027 · Patch 03.2',`
+ menu('FinishLine Simulator 2027 · Patch 03.3',`
+ <p><strong>Garage</strong> · See your van in 3D before paying. An illustrated preview is available if 3D rendering fails.</p>
+ <p><strong>Wet roads</strong> · Water in potholes briefly increases drag and reduces grip at speed.</p>
  <p><strong>Doorstep deliveries</strong> · Park inside the yellow lines. When they turn green, press F to unload and walk up to the client. Press I and confirm the handover.</p>
  <p><strong>Local businesses</strong> · Find charity shops and nurseries under More. Visit a garage to preview paint, wheels and construction decals.</p>
  <p><strong>Controls</strong> · Z and X operate the left and right indicators. Press I to interact. Q and E are reserved.</p>

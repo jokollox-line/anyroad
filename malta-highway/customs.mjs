@@ -20,7 +20,8 @@ function badge(i){
  return artwork[i]=canvas;
 }
 export function livery(T,car,i){
- const u=car.userData;if(u.decalIndex===i)return;
+ const u=car.userData;for(const c of car.children)if(c.userData.factorySide)c.visible=!i&&!u.glb;
+ if(u.decalIndex===i)return;
  for(const mesh of u.badges||[]){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.map.dispose();mesh.material.dispose()}
  u.decalIndex=i;u.badges=[];u.glb?.traverse(o=>{if(o.userData.sideLogo)o.visible=!i});
  if(!i)return;
@@ -32,13 +33,21 @@ export function livery(T,car,i){
  }
 }
 export function quote(a,b){return (a.paint!==b.paint?80:0)+(a.rim!==b.rim?60:0)+(a.decal!==b.decal&&b.decal?35:0)}
-export function customise(T,menu,action,initial,cash,vehicle,buy){
+export function customise(T,menu,action,initial,cash,vehicle,buy,van,style){
  const draft={...initial};
  const rows=[['paint','Paint · €80',paints],['rim','Alloys · €60',rims],['decal','Construction decals · €35',decals]];
  menu('Custom shop','<canvas id="sample" width="820" height="310" style="display:block;width:100%;height:auto"></canvas>'+rows.map(([k,title,list])=>'<p>'+title+'</p>'+list.map((name,i)=>'<button id="'+k+i+'">'+name+'</button>').join('')).join('')+'<p id="estimate"></p><button id="install">Apply changes</button>');
  function draw(){
   const c=document.getElementById('sample').getContext('2d');
   c.fillStyle='#101923';c.fillRect(0,0,820,310);
+  let rendered=false;
+  if(van&&style){
+   try{
+    const preview=showroom(T,van,()=>style(draft),()=>style(initial));
+    c.drawImage(preview,86,0,648,270);rendered=true;
+   }catch(error){console.warn('Using illustrated garage preview',error)}
+  }
+  if(!rendered){
   c.fillStyle='#344252';c.fillRect(0,244,820,2);
   const x=125-vehicle*23,y=67-vehicle*17;
   c.fillStyle='#'+finishes[draft.paint].toString(16).padStart(6,'0');
@@ -50,6 +59,7 @@ export function customise(T,menu,action,initial,cash,vehicle,buy){
    c.fillStyle='#090e15';c.beginPath();c.arc(px,200,46,0,Math.PI*2);c.fill();
    c.drawImage(alloy(T,draft.rim).image,px-31,169,62,62)
   }
+  }
   c.fillStyle='#fff';c.font='bold 23px sans-serif';c.fillText(paints[draft.paint]+'   /   '+rims[draft.rim]+'   /   '+decals[draft.decal],46,287,727);
   for(const [k,,list] of rows)list.forEach((name,i)=>document.getElementById(k+i).setAttribute('aria-pressed',String(i===draft[k])));
   const total=quote(initial,draft);
@@ -58,4 +68,26 @@ export function customise(T,menu,action,initial,cash,vehicle,buy){
  }
  for(const [k,,list] of rows)list.forEach((name,i)=>action(k+i,()=>{draft[k]=i;draw()}));
  action('install',()=>buy(draft,quote(initial,draft)));draw()
+}
+
+let studio;
+export function showroom(T,van,style,original){
+ if(!studio){
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(27,2.4,.1,40);
+  scene.background=new T.Color(0x263645);
+  const key=new T.DirectionalLight(0xfff6df,2.4);key.position.set(6,7,3);
+  scene.add(key,new T.HemisphereLight(0xffffff,0xadaeba,2));
+  const renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(864,360,false);
+  studio={scene,camera,renderer};
+ }
+ const {scene,camera,renderer}=studio;
+
+ const {parent,visible}=van,pos=van.position.clone(),rot=van.rotation.clone();
+ try{
+  scene.add(van);van.visible=true;van.position.set(0,0,0);van.rotation.set(0,0,0);
+  style();camera.position.set(6.6,2.15,2.6).multiplyScalar(Math.max(van.scale.z,van.scale.y));
+  camera.lookAt(0,van.scale.y,0);renderer.render(scene,camera);return renderer.domElement;
+ }finally{
+  parent.add(van);van.position.copy(pos);van.rotation.copy(rot);van.visible=visible;original();
+ }
 }

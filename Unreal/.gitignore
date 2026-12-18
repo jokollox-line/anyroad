@@ -1,0 +1,16 @@
+# Unreal generates these locally. Keep Config, Content, Source and Build resources.
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+.idea/
+.vscode/
+*.sln
+*.suo
+*.vcxproj*
+*.VC.db
+*.opensdf
+*.sdf
+__pycache__/
+*.pyc

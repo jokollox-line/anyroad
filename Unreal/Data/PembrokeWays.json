@@ -1,0 +1,58 @@
+{
+  "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+  "license": "ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/",
+  "source": "https://github.com/jokollox-line/anyroad/blob/c8c49c61db66d01ba6479ff8658ea6a8b0660275/worlds/9_-2.json",
+  "coordinates": "longitude, latitude (degrees)",
+  "ways": {
+    "16281271": {
+      "name": "Triq Giorgio Mitrovich",
+      "points": [
+        [
+          14.4750664,
+          35.9260737
+        ],
+        [
+          14.4758166,
+          35.9260522
+        ],
+        [
+          14.475932,
+          35.9260489
+        ],
+        [
+          14.4765649,
+          35.9260308
+        ],
+        [
+          14.4766028,
+          35.9260297
+        ],
+        [
+          14.4772012,
+          35.9260126
+        ],
+        [
+          14.4777402,
+          35.9259971
+        ],
+        [
+          14.4793377,
+          35.9259514
+        ]
+      ]
+    },
+    "22893637": {
+      "name": "Triq Ferdinand Grech",
+      "points": [
+        [
+          14.4765956,
+          35.9270318
+        ],
+        [
+          14.4765649,
+          35.9260308
+        ]
+      ]
+    }
+  }
+}

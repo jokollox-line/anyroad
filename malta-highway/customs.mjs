@@ -1,7 +1,7 @@
 import {alloy} from './vehicle-details.mjs';
-export const finishes=[0xf6ce20,0xe7e7e7,0x35485d,0xc44129,0x276653,0x2483b6];
-const paints=['Site yellow','Pearl','Slate','Brick','Pine','Azure'];
-const rims=['Split five','Graphite seven','Bronze ten','Twin six'];
+export const finishes=[0xf6ce20,0xe7e7e7,0x35485d,0xc44129,0x276653,0x2483b6,0xc9a875,0x168b89,0x8f252b,0x20232b];
+const paints=['Site yellow','Pearl','Slate','Brick','Pine','Azure','Sandstone','Lagoon','Crimson','Obsidian'];
+const rims=['Split five','Graphite seven','Bronze ten','Twin six','Rally five','Classic steel','Machined six','Mesh nine','Utility eight','Polished twelve'];
 const decals=['None','Tower crane','Brickwork','Hard hat','Crossed tools','Roofline','Paint roller','Excavator','Lightning','Pipework','Tile diamond'];
 const artwork=[];
 function badge(i){
@@ -37,11 +37,11 @@ export function livery(T,car,i){
   car.add(mesh);u.badges.push(mesh)
  }
 }
-export function quote(a,b){return (a.paint!==b.paint?80:0)+(a.rim!==b.rim?60:0)+(a.decal!==b.decal&&b.decal?35:0)}
+export function quote(a,b){return (a.paint!==b.paint?240:0)+(a.rim!==b.rim?180:0)+(a.decal!==b.decal&&b.decal?105:0)}
 export function customise(T,menu,action,initial,cash,vehicle,buy,van,style){
  const draft={...initial};
- const rows=[['paint','Paint · €80',paints],['rim','Alloys · €60',rims],['decal','Construction decals · €35',decals]];
- menu('Custom shop','<canvas id="sample" width="820" height="310" style="display:block;width:100%;height:auto"></canvas>'+rows.map(([k,title,list])=>'<p>'+title+'</p>'+list.map((name,i)=>'<button id="'+k+i+'">'+name+'</button>').join('')).join('')+'<p id="estimate"></p><button id="install">Apply changes</button>');
+ const rows=[['paint','Paint Job · from €240',paints],['rim','Rim Installation · from €180',rims],['decal','Sticker Application · from €105',decals]];
+ menu('Custom shop','<canvas id="sample" width="820" height="310" style="display:block;width:100%;height:auto"></canvas><nav class="garagePager"><button id="garageBack" aria-label="Previous options">‹ Back</button><strong id="garageCategory"></strong><button id="garageNext" aria-label="Next options">Next ›</button></nav><input id="garageSearch" type="search" placeholder="Search paint, rims or stickers" aria-label="Search garage options"><div id="garageChoices"></div><p id="estimate"></p><button id="install">Apply changes</button>');
  function draw(){
   const c=document.getElementById('sample').getContext('2d');
   c.fillStyle='#101923';c.fillRect(0,0,820,310);
@@ -55,7 +55,7 @@ export function customise(T,menu,action,initial,cash,vehicle,buy,van,style){
   if(!rendered){
   c.fillStyle='#344252';c.fillRect(0,244,820,2);
   const x=125-vehicle*23,y=67-vehicle*17;
-  c.fillStyle='#'+finishes[draft.paint].toString(16).padStart(6,'0');
+  c.fillStyle='#'+finishes[draft.paint%finishes.length].toString(16).padStart(6,'0');
   c.beginPath();c.moveTo(x,202);c.lineTo(x,y);c.lineTo(522,y);c.lineTo(612,129);c.lineTo(691,146);c.lineTo(700,202);c.closePath();c.fill();
   c.fillStyle='#213441';c.beginPath();c.moveTo(449,y+10);c.lineTo(515,y+10);c.lineTo(586,129);c.lineTo(449,129);c.fill();
   c.fillRect(457,144,36,6);c.fillRect(x,192,702-x,13);
@@ -66,12 +66,12 @@ export function customise(T,menu,action,initial,cash,vehicle,buy,van,style){
   }
   }
   c.fillStyle='#fff';c.font='bold 23px sans-serif';c.fillText(paints[draft.paint]+'   /   '+rims[draft.rim]+'   /   '+decals[draft.decal],46,287,727);
-  for(const [k,,list] of rows)list.forEach((name,i)=>document.getElementById(k+i).setAttribute('aria-pressed',String(i===draft[k])));
+  for(const [k,,list] of rows)list.forEach((name,i)=>{const b=document.getElementById(k+i);if(b)b.setAttribute('aria-pressed',String(i===draft[k]))});
   const total=quote(initial,draft);
   document.getElementById('estimate').textContent='Total €'+total+'   ·   Available €'+cash.toFixed(2)+(cash<total?' · Insufficient cash':'');
   document.getElementById('install').disabled=cash<total||rows.every(([k])=>initial[k]===draft[k]);
  }
- for(const [k,,list] of rows)list.forEach((name,i)=>action(k+i,()=>{draft[k]=i;draw()}));
+ let page=0,query='';function showOptions(){const [key,title,list]=rows[page];document.getElementById('garageCategory').textContent=title;const root=document.getElementById('garageChoices');root.innerHTML=list.map((name,i)=>({name,i})).filter(x=>x.name.toLowerCase().includes(query)).map(({name,i})=>'<button id="'+key+i+'" class="garageOption" aria-pressed="'+String(i===draft[key])+'"><span>'+name+'</span><span class="garageStars" aria-label="quality rating">'+('★'.repeat(1+i%3))+'</span></button>').join('')||'<p>No matching choices</p>';for(const {name,i} of list.map((name,i)=>({name,i})).filter(x=>x.name.toLowerCase().includes(query)))action(key+i,()=>{draft[key]=i;draw();showOptions()})}document.getElementById('garageBack').onclick=()=>{page=(page+rows.length-1)%rows.length;showOptions()};document.getElementById('garageNext').onclick=()=>{page=(page+1)%rows.length;showOptions()};document.getElementById('garageSearch').oninput=e=>{query=e.target.value.toLowerCase();showOptions()};showOptions();
  action('install',()=>buy(draft,quote(initial,draft)));draw()
 }
 

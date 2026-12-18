@@ -1,6 +1,6 @@
 // One generated alloy face per design, attached to the rotating wheel assembly.
 const faces=new Map();
-function alloy(T,style){
+export function alloy(T,style){
  if(faces.has(style))return faces.get(style);
  const canvas=document.createElement('canvas');canvas.width=canvas.height=192;
  const c=canvas.getContext('2d');c.translate(96,96);

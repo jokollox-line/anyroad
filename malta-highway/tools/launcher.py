@@ -40,7 +40,7 @@ def check_update():
     if not (ROOT / ".git").exists():
         raise RuntimeError("This is not a Git clone. Clone the repository once; ZIP downloads cannot be updated in place.")
     if Path(git("rev-parse", "--show-toplevel")).resolve() != ROOT.resolve():
-        raise RuntimeError("Launcher must be inside the root of the Malta Highway clone.")
+        raise RuntimeError("Launcher must be inside the root of the FinishLine Simulator 2027 clone.")
     if git("remote", "get-url", "origin").rstrip("/") not in REMOTE:
         raise RuntimeError("Unexpected origin remote; refusing to update.")
     if git("branch", "--show-current") != "main":
@@ -109,7 +109,7 @@ def play():
                     time.sleep(.1)
             else:
                 raise RuntimeError("Game server did not become ready.")
-            print("Malta Highway | commit",commit,flush=True)
+            print("FinishLine Simulator 2027 | commit",commit,flush=True)
             print("Open",URL,"| Ctrl+C to stop",flush=True)
             webbrowser.open(URL)
             while thread.is_alive():
@@ -137,7 +137,7 @@ def main():
     except KeyboardInterrupt:
         return 0
     except (RuntimeError, OSError, subprocess.SubprocessError) as exc:
-        print("Malta Highway:",exc,file=sys.stderr)
+        print("FinishLine Simulator 2027:",exc,file=sys.stderr)
         return 1
 
 if __name__ == "__main__":

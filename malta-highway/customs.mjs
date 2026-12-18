@@ -1,0 +1,61 @@
+import {alloy} from './vehicle-details.mjs';
+export const finishes=[0xf6ce20,0xe7e7e7,0x35485d,0xc44129,0x276653,0x2483b6];
+const paints=['Site yellow','Pearl','Slate','Brick','Pine','Azure'];
+const rims=['Split five','Graphite seven','Bronze ten','Twin six'];
+const decals=['None','Tower crane','Brickwork','Hard hat','Crossed tools','Roofline'];
+const artwork=[];
+function badge(i){
+ if(artwork[i])return artwork[i];
+ const canvas=document.createElement('canvas');canvas.width=640;canvas.height=192;
+ const c=canvas.getContext('2d');c.fillStyle='#132232';c.fillRect(0,0,640,192);
+ c.fillStyle=c.strokeStyle=['','#ffcd37','#ff8056','#fee345','#84dfcb','#f2be86'][i];c.lineWidth=12;
+ const line=(...p)=>{c.beginPath();c.moveTo(...p[0]);for(const a of p.slice(1))c.lineTo(...a);c.stroke()};
+ if(i===1){line([63,165],[63,25],[160,63],[19,63]);line([143,66],[143,117],[127,117]);c.fillRect(32,151,64,12)}
+ if(i===2)for(let y=0;y<3;y++)for(let x=0;x<3;x++)c.fillRect(16+x*48+(y%2)*14,40+y*40,43,33);
+ if(i===3){c.beginPath();c.arc(94,117,64,Math.PI,2*Math.PI);c.fill();c.fillRect(16,123,156,15);c.fillRect(80,39,28,44)}
+ if(i===4){line([35,153],[139,49]);line([106,26],[161,81]);line([44,47],[148,151]);line([55,24],[27,44],[44,70],[74,51])}
+ if(i===5){line([18,92],[94,31],[169,92]);line([45,86],[45,146],[140,146],[140,86]);c.fillRect(82,103,23,47)}
+ c.fillRect(192,28,4,136);c.font='900 57px sans-serif';c.fillStyle='white';c.fillText('FINISHLINE',224,92,395);
+ c.font='bold 34px sans-serif';c.fillText(['','HEAVY LIFT','MASONRY','SITE SAFETY','MAINTENANCE','ROOFING'][i],226,145,388);
+ return artwork[i]=canvas;
+}
+export function livery(T,car,i){
+ const u=car.userData;if(u.decalIndex===i)return;
+ for(const mesh of u.badges||[]){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.map.dispose();mesh.material.dispose()}
+ u.decalIndex=i;u.badges=[];u.glb?.traverse(o=>{if(o.userData.sideLogo)o.visible=!i});
+ if(!i)return;
+ for(const side of [-1,1]){
+  const map=new T.CanvasTexture(badge(i));map.colorSpace=T.SRGBColorSpace;
+  const mesh=new T.Mesh(new T.PlaneGeometry(1.69,.51),new T.MeshStandardMaterial({map,roughness:.65}));
+  mesh.userData.assetKeep=true;mesh.position.set(side*.963,1.12,-.94);mesh.rotation.y=side*Math.PI/2;
+  car.add(mesh);u.badges.push(mesh)
+ }
+}
+export function quote(a,b){return (a.paint!==b.paint?80:0)+(a.rim!==b.rim?60:0)+(a.decal!==b.decal&&b.decal?35:0)}
+export function customise(T,menu,action,initial,cash,vehicle,buy){
+ const draft={...initial};
+ const rows=[['paint','Paint · €80',paints],['rim','Alloys · €60',rims],['decal','Construction decals · €35',decals]];
+ menu('Custom shop','<canvas id="sample" width="820" height="310" style="display:block;width:100%;height:auto"></canvas>'+rows.map(([k,title,list])=>'<p>'+title+'</p>'+list.map((name,i)=>'<button id="'+k+i+'">'+name+'</button>').join('')).join('')+'<p id="estimate"></p><button id="install">Apply changes</button>');
+ function draw(){
+  const c=document.getElementById('sample').getContext('2d');
+  c.fillStyle='#101923';c.fillRect(0,0,820,310);
+  c.fillStyle='#344252';c.fillRect(0,244,820,2);
+  const x=125-vehicle*23,y=67-vehicle*17;
+  c.fillStyle='#'+finishes[draft.paint].toString(16).padStart(6,'0');
+  c.beginPath();c.moveTo(x,202);c.lineTo(x,y);c.lineTo(522,y);c.lineTo(612,129);c.lineTo(691,146);c.lineTo(700,202);c.closePath();c.fill();
+  c.fillStyle='#213441';c.beginPath();c.moveTo(449,y+10);c.lineTo(515,y+10);c.lineTo(586,129);c.lineTo(449,129);c.fill();
+  c.fillRect(457,144,36,6);c.fillRect(x,192,702-x,13);
+  if(draft.decal)c.drawImage(badge(draft.decal),x+27,y+19,216,65);
+  for(const px of [x+101,593]){
+   c.fillStyle='#090e15';c.beginPath();c.arc(px,200,46,0,Math.PI*2);c.fill();
+   c.drawImage(alloy(T,draft.rim).image,px-31,169,62,62)
+  }
+  c.fillStyle='#fff';c.font='bold 23px sans-serif';c.fillText(paints[draft.paint]+'   /   '+rims[draft.rim]+'   /   '+decals[draft.decal],46,287,727);
+  for(const [k,,list] of rows)list.forEach((name,i)=>document.getElementById(k+i).setAttribute('aria-pressed',String(i===draft[k])));
+  const total=quote(initial,draft);
+  document.getElementById('estimate').textContent='Total €'+total+'   ·   Available €'+cash.toFixed(2)+(cash<total?' · Insufficient cash':'');
+  document.getElementById('install').disabled=cash<total||rows.every(([k])=>initial[k]===draft[k]);
+ }
+ for(const [k,,list] of rows)list.forEach((name,i)=>action(k+i,()=>{draft[k]=i;draw()}));
+ action('install',()=>buy(draft,quote(initial,draft)));draw()
+}

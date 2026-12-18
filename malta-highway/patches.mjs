@@ -10,7 +10,9 @@ export const roadmap=[
  ['11','Phone','Navigation, job messages, contacts and a usable wallet.']
 ];
 export function patchMenu(menu){
- menu('Patch 03.1 · Signs & controls',`
+ menu('FinishLine Simulator 2027 · Patch 03.2',`
+ <p><strong>Doorstep deliveries</strong> · Park inside the yellow lines. When they turn green, press F to unload and walk up to the client. Press I and confirm the handover.</p>
+ <p><strong>Local businesses</strong> · Find charity shops and nurseries under More. Visit a garage to preview paint, wheels and construction decals.</p>
  <p><strong>Controls</strong> · Z and X operate the left and right indicators. Press I to interact. Q and E are reserved.</p>
  <p><strong>Navigation</strong> · Read blue destination signs at junctions, look for street names on ceramic plaques and watch for speed, one-way, no-entry and roundabout signs.</p>
  <p><strong>Driving</strong> · W or ↑ to drive. Hold S or ↓ to brake, pause and reverse. Watch for R and the reversing lights. Undamaged player vehicles can reach 150 km/h. Reverse is limited to 20 km/h.</p>
